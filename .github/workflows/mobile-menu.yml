@@ -1,0 +1,26 @@
+name: Mobile menu
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/mobile_menu.py'
+      - '.github/workflows/mobile-menu.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch pages
+        run: python3 scripts/mobile_menu.py
+      - name: Commit
+        run: |
+          git config user.name "mulanyun-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Mobile menu drawer on all pages" || echo "no changes"
+          git push
