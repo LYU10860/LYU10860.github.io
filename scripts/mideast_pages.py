@@ -63,9 +63,9 @@ else:
 faq = ROOT / "faq.html"
 f = faq.read_text(encoding="utf-8")
 if "SASO / SABER" not in f:
-    anchor = '      <div class="note" style="margin-top:34px">'
+    anchor = '<div class="note" style="margin-top:34px">'
     if anchor in f:
-        faq.write_text(f.replace(anchor, FAQ_BLOCK, 1), encoding="utf-8")
+        faq.write_text(f.replace(anchor, FAQ_BLOCK.lstrip(), 1), encoding="utf-8")
         print("faq: gcc qa added")
     else:
         print("faq: anchor missing")
