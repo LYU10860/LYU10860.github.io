@@ -1,12 +1,10 @@
-"""One-off site optimisation: catalogue filter, form CTA, mobile WhatsApp fab.
-Runs in GitHub Actions after checkout; writes files in repo root.
-"""
+"""One-off site optimisation: catalogue filter, form CTA, mobile WhatsApp fab."""
 import re
 import pathlib
+import sys
 
 WA = "8618970741194"
-ROOT = pathlib.Path(".")
-
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 
 CSS_BLOCK = """
 
@@ -133,20 +131,22 @@ def main():
         col.write_text(cs.replace("</body>", section + "\n</body>", 1), encoding="utf-8")
         print("collections: grid added", total)
 
-    for p in sorted((ROOT / "products").glob("*.html")):
-        s = p.read_text(encoding="utf-8")
-        if "Use the enquiry form" in s:
-            continue
-        m = re.search(r"<tr><th>Model</th><td>([^<]+)</td></tr>", s)
-        model = m.group(1).strip() if m else p.stem.upper()
-        m2 = re.search(r'<a class="btn primary" href="https://wa\.me/[^"]+"[^>]*>Request spec sheet &amp; price</a>', s)
-        if not m2:
-            print("cta pattern miss:", p.name)
-            continue
-        add = (m2.group(0) + '\n      <a class="btn" href="../inquiry.html?model=' + model +
-               '" style="border:1px solid #e0e6ee;color:#0d2340;margin-left:10px">Use the enquiry form</a>')
-        p.write_text(s.replace(m2.group(0), add, 1), encoding="utf-8")
-        print("cta:", p.name, model)
+    prods = ROOT / "products"
+    if prods.exists():
+        for p in sorted(prods.glob("*.html")):
+            s = p.read_text(encoding="utf-8")
+            if "Use the enquiry form" in s:
+                continue
+            m = re.search(r"<tr><th>Model</th><td>([^<]+)</td></tr>", s)
+            model = m.group(1).strip() if m else p.stem.upper()
+            m2 = re.search(r'<a class="btn primary" href="https://wa\.me/[^"]+"[^>]*>Request spec sheet &amp; price</a>', s)
+            if not m2:
+                print("cta pattern miss:", p.name)
+                continue
+            add = (m2.group(0) + '\n      <a class="btn" href="../inquiry.html?model=' + model +
+                   '" style="border:1px solid #e0e6ee;color:#0d2340;margin-left:10px">Use the enquiry form</a>')
+            p.write_text(s.replace(m2.group(0), add, 1), encoding="utf-8")
+            print("cta:", p.name, model)
 
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.as_posix()
