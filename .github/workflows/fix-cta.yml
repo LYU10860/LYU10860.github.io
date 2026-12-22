@@ -1,0 +1,26 @@
+name: fix-cta
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fix-cta.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add form CTA
+        run: python3 scripts/fix_cta.py
+      - name: Commit
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "feat: enquiry form button on product pages"
+          git push
