@@ -1,0 +1,108 @@
+name: add-inquiry-links
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-inquiry-links.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add enquiry links, og tags and rebuild sitemap
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, html
+
+          BASE = 'https://lyu10860.github.io/'
+          FALLBACK_IMG = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HF9kbPEmNol455xZH4FcuvAJn7f'
+
+          for path in sorted(pathlib.Path('.').rglob('*.html')):
+              rel = path.as_posix()
+              if rel.startswith('.github'):
+                  continue
+              s = path.read_text(encoding='utf-8')
+              orig = s
+              prefix = '../' if '/' in rel else ''
+
+              # nav item
+              m = re.search(r'<header>.*?</header>', s, re.S)
+              if m and (prefix + 'inquiry.html') not in m.group(0):
+                  block = m.group(0)
+                  newblock = block.replace('</ul>', f'  <li><a href="{prefix}inquiry.html">Enquiry</a></li>\n    </ul>', 1)
+                  s = s.replace(block, newblock, 1)
+
+              # footer link
+              ftag = f'<a href="{prefix}shipping.html">Shipping &amp; payment</a>'
+              if ftag in s and (prefix + 'inquiry.html') not in s.split('<footer>')[-1]:
+                  s = s.replace(ftag, ftag + f'\n      <a href="{prefix}inquiry.html">Send an enquiry</a>', 1)
+
+              # index contact band secondary button
+              if rel == 'index.html' and 'Send an enquiry form' not in s:
+                  s = s.replace('Chat on WhatsApp: +86 189 7074 1194</a>',
+                      'Chat on WhatsApp: +86 189 7074 1194</a>\n    <a class="btn" href="inquiry.html" style="border:1px solid rgba(255,255,255,.45);color:#fff;margin-left:10px">Send an enquiry form</a>', 1)
+
+              # og tags
+              if '</head>' in s and 'property="og:title"' not in s:
+                  t = re.search(r'<title>(.*?)</title>', s, re.S)
+                  title = html.unescape(t.group(1).strip()) if t else 'Mu Lan Yun Furniture'
+                  d = re.search(r'<meta name="description" content="(.*?)"', s, re.S)
+                  desc = html.unescape(d.group(1)) if d else 'Furniture factory in Ganzhou, China.'
+                  img = None
+                  for cand in re.findall(r'<img[^>]+src="(https?://[^"]+)"', s):
+                      if 'facebook.com/tr' in cand.lower() or 'fbevents' in cand.lower():
+                          continue
+                      img = cand
+                      break
+                  if not img:
+                      og = re.search(r'"image"\s*:\s*"(https?://[^"]+)"', s)
+                      img = og.group(1) if og else FALLBACK_IMG
+                  url = BASE + ('' if rel == 'index.html' else rel)
+                  tags = ('<meta property="og:type" content="website">\n'
+                          '<meta property="og:site_name" content="Mu Lan Yun Furniture">\n'
+                          f'<meta property="og:title" content="{html.escape(title, quote=True)}">\n'
+                          f'<meta property="og:description" content="{html.escape(desc, quote=True)}">\n'
+                          f'<meta property="og:image" content="{html.escape(img, quote=True)}">\n'
+                          f'<meta property="og:url" content="{html.escape(url, quote=True)}">\n'
+                          '<meta name="twitter:card" content="summary_large_image">\n')
+                  s = s.replace('</head>', tags + '</head>', 1)
+
+              if s != orig:
+                  path.write_text(s, encoding='utf-8')
+                  print('patched:', rel)
+
+          # sitemap
+          prio = {'index.html': '1.0', 'inquiry.html': '0.9', 'about.html': '0.8',
+                  'factory.html': '0.8', 'faq.html': '0.8', 'shipping.html': '0.7', 'privacy.html': '0.3'}
+          urls = []
+          for path in sorted(pathlib.Path('.').rglob('*.html')):
+              rel = path.as_posix()
+              if rel.startswith('.github'):
+                  continue
+              loc = BASE + ('' if rel == 'index.html' else rel)
+              urls.append(f'  <url><loc>{loc}</loc><changefreq>weekly</changefreq><priority>{prio.get(rel, "0.7")}</priority></url>')
+          pathlib.Path('sitemap.xml').write_text(
+              '<?xml version="1.0" encoding="UTF-8"?>\n'
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+              + '\n'.join(urls) + '\n</urlset>\n', encoding='utf-8')
+          print('sitemap urls:', len(urls))
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "feat: link enquiry form across site, refresh sitemap"
+            git push
+          fi
