@@ -24,3 +24,5 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "feat: GCC ports, SASO notes, board grade and packing FAQ"
           git push
+
+# retrigger 1
