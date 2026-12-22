@@ -1,0 +1,28 @@
+name: optimize-v2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/optimize-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run optimisation script
+        run: python3 scripts/optimize.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "feat: catalogue filter, form CTA, mobile whatsapp"
+          git push
