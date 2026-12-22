@@ -1,0 +1,78 @@
+name: fix-og-image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fix-og-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rewrite Open Graph tags with the correct product image
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, html
+          BASE = 'https://lyu10860.github.io/'
+          changed = 0
+          for p in sorted(pathlib.Path('.').rglob('*.html')):
+              rel = p.as_posix()
+              if rel.startswith('.github'):
+                  continue
+              s = p.read_text(encoding='utf-8')
+              if '</head>' not in s:
+                  continue
+              # drop any previously injected og/twitter tags
+              s = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n?', '', s)
+
+              m = re.search(r'<title>(.*?)</title>', s, re.S)
+              title = html.unescape(m.group(1).strip()) if m else 'Mu Lan Yun Furniture'
+              m = re.search(r'<meta name="description" content="(.*?)"', s, re.S)
+              desc = html.unescape(m.group(1)) if m else 'Furniture factory in Ganzhou, China. Shoe cabinets and home furniture for importers and wholesalers.'
+
+              img = None
+              for cand in re.findall(r'<img[^>]+src="(https?://[^"]+)"', s):
+                  low = cand.lower()
+                  if 'facebook.com/tr' in low or 'fbevents' in low:
+                      continue
+                  img = cand
+                  break
+              if not img:
+                  og = re.search(r'"image"\s*:\s*"(https?://[^"]+)"', s)
+                  img = og.group(1) if og else BASE + 'assets/cover.jpg'
+
+              url = BASE + ('' if rel == 'index.html' else rel)
+              tags = (
+                  '<meta property="og:type" content="website">\n'
+                  '<meta property="og:site_name" content="Mu Lan Yun Furniture">\n'
+                  f'<meta property="og:title" content="{html.escape(title, quote=True)}">\n'
+                  f'<meta property="og:description" content="{html.escape(desc, quote=True)}">\n'
+                  f'<meta property="og:image" content="{html.escape(img, quote=True)}">\n'
+                  f'<meta property="og:url" content="{html.escape(url, quote=True)}">\n'
+                  '<meta name="twitter:card" content="summary_large_image">\n'
+              )
+              s = s.replace('</head>', tags + '</head>', 1)
+              p.write_text(s, encoding='utf-8')
+              changed += 1
+              print('fixed:', rel, '->', img[:70])
+          print('total:', changed)
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "og-bot"
+          git config user.email "og-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "fix: og:image should be the product photo, not the pixel beacon"
+            git push
+          fi
