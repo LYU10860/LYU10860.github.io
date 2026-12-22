@@ -8,10 +8,6 @@ WA = "8618970741194"
 ROOT = pathlib.Path(".")
 
 
-def cat_of(slug: str) -> str:
-    return "sideboard" if slug == "xg-20" else "shoe"
-
-
 CSS_BLOCK = """
 
 /* ---- catalogue filter + mobile whatsapp (v3) ---- */
@@ -34,24 +30,24 @@ GRID_SECTION = """
 <section>
   <div class="wrap">
     <div class="sec-head">
-      <div><h2>All models</h2><p>Every model currently in production \u2014 filter by range or sort by model.</p></div>
-      <p>{total} models</p>
+      <div><h2>All models</h2><p>Every model currently in production. Filter by range or sort by model.</p></div>
+      <p>@@TOTAL@@ models</p>
     </div>
     <div class="chips" id="chips">
-      <button class="chip is-on" data-cat="all">All <span>{total}</span></button>
-      <button class="chip" data-cat="shoe">Shoe cabinets <span>{n_shoe}</span></button>
-      <button class="chip" data-cat="sideboard">Display sideboards <span>{n_side}</span></button>
+      <button class="chip is-on" data-cat="all">All <span>@@TOTAL@@</span></button>
+      <button class="chip" data-cat="shoe">Shoe cabinets <span>@@SHOE@@</span></button>
+      <button class="chip" data-cat="sideboard">Display sideboards <span>@@SIDE@@</span></button>
       <div class="sorter">
         <label for="sortSel">Sort</label>
         <select id="sortSel">
-          <option value="az">Model A \u2013 Z</option>
-          <option value="za">Model Z \u2013 A</option>
+          <option value="az">Model A - Z</option>
+          <option value="za">Model Z - A</option>
         </select>
       </div>
     </div>
-    <p class="gridcount" id="gridcount">Showing {total} of {total}</p>
+    <p class="gridcount" id="gridcount">Showing @@TOTAL@@ of @@TOTAL@@</p>
     <div class="grid" id="allGrid">
-{grid}
+@@GRID@@
     </div>
   </div>
 </section>
@@ -98,15 +94,17 @@ FAB = ('<a class="floatwa" href="https://wa.me/' + WA +
        '<svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5 4.4 3 1.3 3 1 3.6.9.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2z"/></svg></a>')
 
 
-def main() -> None:
-    # 1. CSS
+def cat_of(slug):
+    return "sideboard" if slug == "xg-20" else "shoe"
+
+
+def main():
     css = ROOT / "assets" / "style.css"
     s = css.read_text(encoding="utf-8")
     if ".chips{" not in s:
         css.write_text(s + CSS_BLOCK, encoding="utf-8")
         print("css: appended")
 
-    # 2. catalogue grid on collections.html
     idx = (ROOT / "index.html").read_text(encoding="utf-8")
     cards = {}
     for m in re.finditer(r'<a class="card" href="products/([\w-]+)\.html">.*?</div>\s*</a>', idx, re.S):
@@ -127,12 +125,14 @@ def main() -> None:
     col = ROOT / "collections.html"
     cs = col.read_text(encoding="utf-8")
     if 'id="allGrid"' not in cs:
-        section = GRID_SECTION.format(total=total, n_shoe=n_shoe, n_side=n_side, grid="\n".join(blocks))
-        cs = cs.replace("</body>", section + "\n</body>", 1)
-        col.write_text(cs, encoding="utf-8")
+        section = (GRID_SECTION
+                   .replace("@@GRID@@", "\n".join(blocks))
+                   .replace("@@TOTAL@@", str(total))
+                   .replace("@@SHOE@@", str(n_shoe))
+                   .replace("@@SIDE@@", str(n_side)))
+        col.write_text(cs.replace("</body>", section + "\n</body>", 1), encoding="utf-8")
         print("collections: grid added", total)
 
-    # 3. secondary form CTA on product pages
     for p in sorted((ROOT / "products").glob("*.html")):
         s = p.read_text(encoding="utf-8")
         if "Use the enquiry form" in s:
@@ -148,7 +148,6 @@ def main() -> None:
         p.write_text(s.replace(m2.group(0), add, 1), encoding="utf-8")
         print("cta:", p.name, model)
 
-    # 4. floating WhatsApp
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.as_posix()
         if rel.startswith(".github"):
