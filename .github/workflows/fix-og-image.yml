@@ -1,3 +1,4 @@
+# 重新为全部页面（含新增 about/factory/faq/shipping）写入 og 标签
 name: fix-og-image
 
 on:
@@ -16,11 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Rewrite Open Graph tags with the correct product image
+      - name: Rewrite Open Graph tags
         run: |
           python3 - <<'PY'
           import pathlib, re, html
           BASE = 'https://lyu10860.github.io/'
+          FALLBACK_IMG = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HF9kbPEmNol455xZH4FcuvAJn7f'
           changed = 0
           for p in sorted(pathlib.Path('.').rglob('*.html')):
               rel = p.as_posix()
@@ -29,7 +31,6 @@ jobs:
               s = p.read_text(encoding='utf-8')
               if '</head>' not in s:
                   continue
-              # drop any previously injected og/twitter tags
               s = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n?', '', s)
 
               m = re.search(r'<title>(.*?)</title>', s, re.S)
@@ -46,7 +47,7 @@ jobs:
                   break
               if not img:
                   og = re.search(r'"image"\s*:\s*"(https?://[^"]+)"', s)
-                  img = og.group(1) if og else BASE + 'assets/cover.jpg'
+                  img = og.group(1) if og else FALLBACK_IMG
 
               url = BASE + ('' if rel == 'index.html' else rel)
               tags = (
@@ -61,7 +62,7 @@ jobs:
               s = s.replace('</head>', tags + '</head>', 1)
               p.write_text(s, encoding='utf-8')
               changed += 1
-              print('fixed:', rel, '->', img[:70])
+              print('og:', rel)
           print('total:', changed)
           PY
 
@@ -73,6 +74,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
-            git commit -m "fix: og:image should be the product photo, not the pixel beacon"
+            git commit -m "chore: refresh Open Graph tags for all pages"
             git push
           fi
