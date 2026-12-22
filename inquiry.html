@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Send an Enquiry | Mu Lan Yun Furniture</title>
-<meta name="description" content="Send an enquiry to Mu Lan Yun Furniture: tell us your country and city, whether you are a distributor or wholesaler, and whether you have purchased from China before.">
+<meta name="description" content="Send an enquiry to Mu Lan Yun Furniture: your country and city, whether you are a distributor or wholesaler, whether you have purchased from China before, and your WhatsApp number.">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
 {
@@ -26,6 +26,7 @@
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid rgba(232,117,42,.35);border-color:var(--orange)}
 .fld textarea{min-height:96px;resize:vertical}
 .req{color:var(--orange)}
+.fgrp{margin:26px 0 18px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
 .formbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
 .formnote{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6}
 @media(max-width:640px){.row{grid-template-columns:1fr}}
@@ -33,7 +34,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mu Lan Yun Furniture">
 <meta property="og:title" content="Send an Enquiry | Mu Lan Yun Furniture">
-<meta property="og:description" content="Send an enquiry to Mu Lan Yun Furniture: tell us your country and city, whether you are a distributor or wholesaler, and whether you have purchased from China before.">
+<meta property="og:description" content="Send an enquiry to Mu Lan Yun Furniture: your country and city, whether you are a distributor or wholesaler, whether you have purchased from China before, and your WhatsApp number.">
 <meta property="og:image" content="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HF9kbPEmNol455xZH4FcuvAJn7f">
 <meta property="og:url" content="https://lyu10860.github.io/inquiry.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,7 +59,7 @@
   <div class="wrap">
     <div class="kicker">Enquiry</div>
     <h1>Tell us who you are and what you need.</h1>
-    <p>Four quick questions and we can answer with the right models, packing and price instead of a generic catalogue.</p>
+    <p>Three quick questions plus your WhatsApp number, so we can reply with the right models, packing and price instead of a generic catalogue.</p>
   </div>
 </div>
 
@@ -103,25 +104,51 @@
         </select>
       </div>
 
+      <div class="fgrp">4. How we reach you</div>
+
       <div class="row">
         <div class="fld">
-          <label for="f-models">4. Models or categories you need</label>
-          <input id="f-models" type="text" placeholder="e.g. XG9, XG95, shoe cabinets">
+          <label for="f-wa">WhatsApp number <span class="req">*</span> <span class="hint">with country code</span></label>
+          <input id="f-wa" type="tel" inputmode="tel" placeholder="+971 50 123 4567" autocomplete="tel">
         </div>
         <div class="fld">
-          <label for="f-qty">Target quantity / container</label>
-          <input id="f-qty" type="text" placeholder="e.g. 1x40HQ, 300 pcs">
+          <label for="f-phone">Phone / mobile <span class="hint">if different</span></label>
+          <input id="f-phone" type="tel" inputmode="tel" placeholder="+971 4 123 4567">
         </div>
       </div>
 
       <div class="row">
         <div class="fld">
-          <label for="f-name">Your name</label>
-          <input id="f-name" type="text" placeholder="Optional">
+          <label for="f-email">Email</label>
+          <input id="f-email" type="email" placeholder="you@company.com" autocomplete="email">
         </div>
         <div class="fld">
+          <label for="f-name">Your name</label>
+          <input id="f-name" type="text" placeholder="e.g. Ahmed" autocomplete="name">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="fld">
           <label for="f-company">Company</label>
-          <input id="f-company" type="text" placeholder="Optional">
+          <input id="f-company" type="text" placeholder="Company name" autocomplete="organization">
+        </div>
+        <div class="fld">
+          <label for="f-website">Website / social page</label>
+          <input id="f-website" type="text" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="fgrp">5. What you need</div>
+
+      <div class="row">
+        <div class="fld">
+          <label for="f-models">Models or categories</label>
+          <input id="f-models" type="text" placeholder="e.g. XG9, XG95, shoe cabinets">
+        </div>
+        <div class="fld">
+          <label for="f-qty">Target quantity / container</label>
+          <input id="f-qty" type="text" placeholder="e.g. 1x40HQ, 300 pcs">
         </div>
       </div>
 
@@ -136,12 +163,12 @@
       </div>
 
       <div class="formnote">
-        Your answers are not stored on this website — they are put into a message you send yourself, so nothing is collected until you press send.<br>
+        Your answers are not stored on this website — they are put into a message you send yourself, so nothing is collected until you press send. We use your number only to reply to this enquiry.<br>
         WhatsApp / WeChat: +86 189 7074 1194 &nbsp;·&nbsp; Email: <a href="mailto:lyu10860@gmail.com">lyu10860@gmail.com</a>
       </div>
     </div>
 
-    <p class="note" style="max-width:720px;margin-top:26px">Prefer to skip the form? Message us directly on WhatsApp with the model numbers you need — we will ask the same four questions there.</p>
+    <p class="note" style="max-width:720px;margin-top:26px">Prefer to skip the form? Message us directly on WhatsApp with the model numbers you need — we will ask the same questions there.</p>
   </div>
 </section>
 
@@ -174,16 +201,30 @@
 (function(){
   var WA = '8618970741194';
   var MAIL = 'lyu10860@gmail.com';
-  var fields = {country:'f-country',city:'f-city',type:'f-type',sourced:'f-sourced',models:'f-models',qty:'f-qty',name:'f-name',company:'f-company',msg:'f-msg'};
+  var fields = {country:'f-country',city:'f-city',type:'f-type',sourced:'f-sourced',wa:'f-wa',phone:'f-phone',email:'f-email',name:'f-name',company:'f-company',website:'f-website',models:'f-models',qty:'f-qty',msg:'f-msg'};
   function val(id){var el=document.getElementById(id);return el?(el.value||'').trim():'';}
   function build(){
     var d={};
     for(var k in fields){d[k]=val(fields[k]);}
-    if(!d.country||!d.city||!d.type||!d.sourced){
-      alert('Please answer the first three questions (country, city, business type, and whether you have purchased from China before).');
+    var problems=[];
+    if(!d.country||!d.city) problems.push('country and city');
+    if(!d.type) problems.push('business type');
+    if(!d.sourced) problems.push('whether you have purchased from China before');
+    if(!d.wa) problems.push('WhatsApp number');
+    if(problems.length){
+      alert('Please complete: '+problems.join(', ')+'.');
       return null;
     }
-    var L=['New enquiry from mulanyunfurniture website'];
+    var digits = d.wa.replace(/[^0-9]/g,'');
+    if(digits.length < 7){
+      alert('Please enter a full WhatsApp number with country code, e.g. +971 50 123 4567.');
+      return null;
+    }
+    var L=['New enquiry from the Mu Lan Yun website'];
+    L.push('');
+    L.push('WhatsApp: '+d.wa);
+    if(d.phone) L.push('Phone: '+d.phone);
+    if(d.email) L.push('Email: '+d.email);
     L.push('');
     L.push('Country / City: '+d.country+' / '+d.city);
     L.push('Business type: '+d.type);
@@ -192,6 +233,7 @@
     if(d.qty) L.push('Target quantity: '+d.qty);
     if(d.name) L.push('Name: '+d.name);
     if(d.company) L.push('Company: '+d.company);
+    if(d.website) L.push('Website: '+d.website);
     if(d.msg) L.push('Notes: '+d.msg);
     return L.join('\n');
   }
