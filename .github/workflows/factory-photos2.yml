@@ -1,0 +1,62 @@
+name: factory-photos-sync2
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/factory-photos2.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download factory photos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/factory
+          dl() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --retry 3 --retry-delay 3 --max-time 180 "$1" -o "$2" && [ -s "$2" ]; then
+                echo "OK $2 $(wc -c < "$2") bytes"; return 0
+              fi
+              echo "retry $i for $1"; sleep 6
+            done
+            echo "FAILED $1"; return 1
+          }
+          dl https://aka.doubaocdn.com/s/W6HJeesHiJ assets/factory/factory-wide.jpg
+          dl https://aka.doubaocdn.com/s/RX0YnUvSKr assets/factory/workshop-line.jpg
+          dl https://aka.doubaocdn.com/s/TZ7tUzfJHh assets/factory/cutting.jpg
+          dl https://aka.doubaocdn.com/s/zcfuSUXs1P assets/factory/drilling.jpg
+          dl https://aka.doubaocdn.com/s/RpYb2JtOBI assets/factory/finishing.jpg
+          dl https://aka.doubaocdn.com/s/WdkQeMNbmm assets/factory/inspection.jpg
+          dl https://aka.doubaocdn.com/s/ObvUhk3zVh assets/factory/packing.jpg
+          dl https://aka.doubaocdn.com/s/U9ZFHCzsVW assets/factory/loading-dock.jpg
+          dl https://aka.doubaocdn.com/s/qbTX2aSBLv assets/factory/showroom-1.jpg
+          dl https://aka.doubaocdn.com/s/RKeetXIJLu assets/factory/showroom-2.jpg
+          dl https://aka.doubaocdn.com/s/liZjKiEgw6 assets/factory/container-1.jpg
+          dl https://aka.doubaocdn.com/s/ySJjhssbdJ assets/factory/container-2.jpg
+      - name: Verify images
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=0
+          for f in assets/factory/*.jpg; do
+            sz=$(wc -c < "$f")
+            magic=$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')
+            echo "$f size=$sz magic=$magic"
+            if [ "$sz" -lt 50000 ] || [ "$magic" != "ffd8ff" ]; then echo "BAD $f"; bad=1; fi
+          done
+          ls assets/factory | wc -l
+          exit $bad
+      - name: Commit photos
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/factory
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Add 12 factory photos to assets/factory"
+            git push
+          fi
