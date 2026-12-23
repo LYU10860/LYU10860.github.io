@@ -1,0 +1,49 @@
+name: factory-redact-container-ids
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/factory-redact.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download redacted images and pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          dl() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --retry 3 --retry-delay 3 --max-time 180 "$1" -o "$2" && [ -s "$2" ]; then
+                echo "OK $2 $(wc -c < "$2") bytes"; return 0
+              fi
+              echo "retry $i for $1"; sleep 6
+            done
+            echo "FAILED $1"; return 1
+          }
+          dl https://aka.doubaocdn.com/s/SIU9J9y0Rj assets/factory/container-1.jpg
+          dl https://aka.doubaocdn.com/s/fi45H2tFLr assets/factory/container-2.jpg
+          dl https://aka.doubaocdn.com/s/hOL3xGfVyQ factory.html
+          dl https://aka.doubaocdn.com/s/ZWyi3DRWMH sitemap.xml
+      - name: Verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in assets/factory/container-1.jpg assets/factory/container-2.jpg; do
+            head -c 3 "$f" | od -An -tx1 | grep -q ffd8ff && echo "$f jpeg ok"
+          done
+          if grep -qE 'MEDU|TSSU' factory.html sitemap.xml; then echo "container id still present"; exit 1; fi
+          python3 -c "import xml.dom.minidom as m; m.parse('sitemap.xml'); print('xml ok')"
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/factory/container-1.jpg assets/factory/container-2.jpg factory.html sitemap.xml
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Factory page: redact container numbers from loading photos and copy"
+            git push
+          fi
