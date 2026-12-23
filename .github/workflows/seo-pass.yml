@@ -1,0 +1,29 @@
+name: seo-pass
+on:
+  push:
+    paths:
+      - '.github/workflows/seo-pass.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: seo-pass
+  cancel-in-progress: false
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch planner script
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/4E9c2xCVdI" -o /tmp/seo_pass.py
+          wc -c /tmp/seo_pass.py
+          head -c 80 /tmp/seo_pass.py; echo
+      - name: Apply on-site SEO pass
+        run: python3 /tmp/seo_pass.py .
+      - name: Commit changes
+        run: |
+          git config user.name "seo-pass-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "chore(seo): breadcrumb/FAQ/ItemList schema, deeper product schema, related models, sitemap lastmod" && git push; fi
