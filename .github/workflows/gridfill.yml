@@ -1,0 +1,83 @@
+name: gridfill
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gridfill.yml'
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch script
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            if curl -fsSL --retry 3 --retry-delay 3 --max-time 120 https://aka.doubaocdn.com/s/H6Wk5yHBeN -o assets/gridfill.js && [ -s assets/gridfill.js ]; then echo ok; break; fi
+            echo retry; sleep 5
+          done
+          wc -c assets/gridfill.js
+          grep -q 'card-cta' assets/gridfill.js
+
+      - name: Append CSS and insert script tag
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, glob
+
+          CSS = '''
+          /* grid fill: last-row enquiry tile */
+          .card-cta{background:#fff}
+          .card-cta .ph.ctabg{aspect-ratio:4 / 5;background:linear-gradient(155deg,#1b3a60 0%,#0f2440 62%,#123050 100%);display:flex;align-items:center;justify-content:center;padding:26px 22px;text-align:center}
+          .card-cta .ph.ctabg span{color:#fff;font-size:17px;line-height:1.45;font-weight:600;letter-spacing:.01em;font-family:Georgia,"Times New Roman",serif}
+          .card-cta .ph.ctabg em{display:block;margin-top:12px;font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f0a868;font-family:inherit;font-weight:700}
+          .card-cta .body{padding:18px 18px 20px;flex:1;display:flex;flex-direction:column}
+          .card-cta h3{font-size:17px;margin:6px 0 8px;font-weight:600}
+          .card-cta p{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+          .card-cta .more{margin-top:auto;font-size:13px;font-weight:600;color:var(--navy)}
+          .card-cta .more::after{content:" \2192"}
+          .card-cta:hover{box-shadow:0 12px 30px rgba(15,36,64,.10);transform:translateY(-2px)}
+          @media (max-width:900px){
+            .card-cta .ph.ctabg span{font-size:13px}
+            .card-cta .ph.ctabg em{font-size:10px;margin-top:8px}
+            .card-cta .body{padding:12px 12px 14px}
+            .card-cta h3{font-size:13.5px;line-height:1.32}
+            .card-cta p{font-size:12px;line-height:1.45}
+            .card-cta .more{font-size:12px}
+          }
+          '''
+
+          css = pathlib.Path('assets/style.css')
+          t = css.read_text(encoding='utf-8')
+          if '.card-cta' not in t:
+              css.write_text(t.rstrip() + '\n' + CSS, encoding='utf-8')
+              print('css appended')
+
+          ins = 0
+          for f in glob.glob('collections/*.html') + glob.glob('products/*.html'):
+              p = pathlib.Path(f)
+              s = p.read_text(encoding='utf-8')
+              if 'gridfill.js' in s:
+                  continue
+              if '</body>' not in s:
+                  print('skip', f); continue
+              s = s.replace('</body>', '<script src="../assets/gridfill.js" defer></script>\n</body>', 1)
+              p.write_text(s, encoding='utf-8')
+              ins += 1
+          print('pages with script =', ins)
+          PY
+
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Grid: fill last row with an enquiry tile, no blank cells"
+            git push
+          fi
