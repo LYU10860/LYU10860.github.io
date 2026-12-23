@@ -1,0 +1,68 @@
+name: about-profile
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/about-profile.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        shell: bash
+        run: |
+          set -euo pipefail
+          dl() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --retry 3 --retry-delay 3 --max-time 180 "$1" -o "$2" && [ -s "$2" ]; then
+                echo "OK $2 $(wc -c < "$2")"; return 0
+              fi
+              echo "retry $i"; sleep 6
+            done
+            echo "FAILED $1"; return 1
+          }
+          dl https://aka.doubaocdn.com/s/rqrxqiU9hh about.html
+          dl https://aka.doubaocdn.com/s/9YIDkUIqCA assets/style.css
+      - name: Verify page
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -c 'Company profile' about.html
+          grep -c 'class="bil"' about.html
+          grep -q '赣州沐蓝韵家具有限公司' about.html && echo "zh present"
+          grep -c 'statrow' about.html
+          grep -c 'statrow' assets/style.css
+          python3 - <<'PYCHK'
+          import re
+          s=open('about.html',encoding='utf-8').read()
+          assert s.count('<p>')>=10
+          assert '18+'.encode('utf-8').decode('utf-8') in s
+          print('about.html sanity ok, paragraphs:', s.count('<p>'))
+          PYCHK
+      - name: Prune unused images (only if unreferenced)
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILES="assets/factory/factory-wide.jpg assets/factory/showroom-1.jpg assets/factory/showroom-2.jpg assets/factory/finishing.jpg"
+          for f in $FILES; do
+            base=$(basename "$f")
+            if grep -rIl "$base" --include='*.html' --include='*.xml' --include='*.css' --include='*.js' . | grep -v '^./.github' >/dev/null 2>&1; then
+              echo "KEEP $f (still referenced)"
+            else
+              echo "RM $f"
+              git rm -f "$f"
+            fi
+          done
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add about.html assets/style.css
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "About page: bilingual company profile; prune unused photos"
+            git push
+          fi
