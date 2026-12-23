@@ -1,0 +1,40 @@
+name: c3011-size
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/c3011-size.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set C3011 size
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('products/c3011.html')
+          s = p.read_text(encoding='utf-8')
+          old = 'Customisable. Confirm target width / depth / height with our sales team.'
+          new = 'W 1000 &times; D 320 &times; H 1000 mm — custom sizes on request, confirmed on quotation'
+          plain = 'W 1000 x D 320 x H 1000 mm - custom sizes on request, confirmed on quotation'
+          s = s.replace('"value": "%s"' % old, '"value": "%s"' % plain)
+          s = s.replace(old, new)
+          p.write_text(s, encoding='utf-8')
+          print('size rows updated =', s.count('1000 &times;'))
+          assert '&times; D 320' in s
+          PY
+          grep -o 'W 1000[^<]*' products/c3011.html
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add products/c3011.html
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "C3011: set size W1000 x D320 x H1000 mm"
+            git push
+          fi
