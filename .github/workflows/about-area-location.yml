@@ -1,0 +1,47 @@
+name: about-area-location
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/about-area-location.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch about.html
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('about.html')
+          s = p.read_text(encoding='utf-8')
+
+          s = s.replace('<div><b>3,200 m²</b><span>workshop floor</span></div>',
+                        '<div><b>32,000 m²</b><span>workshop floor</span></div>')
+          s = s.replace('in a plant of more than 3,200 m²', 'in a plant of more than 32,000 m²')
+          s = s.replace('厂房面积 3200 余平方米', '厂房面积 32000 余平方米')
+
+          old = '这一区位让原材料与配套就近可取，货柜经理、厦、甬三港出海不需绕行。'
+          new = '地理位置优势显著，物流通达全国及全球主要市场。依托这一优越的地理位置，公司产品长期获得国内与国际客户的广泛认可与信赖。'
+          assert old in s, 'location sentence not found'
+          s = s.replace(old, new)
+
+          p.write_text(s, encoding='utf-8')
+          print('32,000 count =', s.count('32,000'), 'zh 32000 =', s.count('32000'), 'old =', s.count('货柜经'))
+          PY
+          grep -o '32,000 m²' about.html | wc -l
+          grep -o '厂房面积 32000 余平方米' about.html | wc -l
+          grep -o '物流通达全国及全球主要市场' about.html | wc -l
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add about.html
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "About: workshop area 32,000 sqm and rewritten location paragraph"
+            git push
+          fi
