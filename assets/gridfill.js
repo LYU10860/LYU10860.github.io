@@ -43,16 +43,26 @@
   }
 
   var t;
-  function schedule() {
+  function schedule(ms) {
     clearTimeout(t);
-    t = setTimeout(run, 120);
+    t = setTimeout(run, ms);
+  }
+
+  function boot() {
+    run();
+    setTimeout(run, 300);
+    setTimeout(run, 1200);
+    setTimeout(run, 2500);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', schedule);
+    document.addEventListener('DOMContentLoaded', boot);
   } else {
-    schedule();
+    boot();
   }
-  window.addEventListener('load', schedule);
-  window.addEventListener('resize', schedule);
+  window.addEventListener('load', boot);
+  window.addEventListener('resize', function () { schedule(120); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.grid')) setTimeout(run, 0);
+  }, true);
 })();
