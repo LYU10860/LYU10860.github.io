@@ -1,0 +1,30 @@
+name: set-e1-grade
+
+on:
+  push:
+    paths:
+      - 'scripts/set_e1_grade.py'
+      - '.github/workflows/set-e1-grade.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply panel grade wording
+        run: python3 scripts/set_e1_grade.py
+      - name: Commit changes
+        run: |
+          git config user.name "Mu Lan Yun Bot"
+          git config user.email "lyu10860@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "content: E1 as standard panel grade, E0 on request"
+            git push
+          fi
