@@ -1,6 +1,25 @@
-/* 分类页/产品页网格：末行有空位时补一块「询价」瓷砖，保证每一行铺满，不留空格 */
+/* 分类页/产品页网格：末行有空位时补「询价」瓷砖，保证每行铺满、不留空格 */
 (function () {
   var WA = 'https://wa.me/8618970741194?text=Hello%2C%20I%20am%20looking%20for%20a%20model%20that%20is%20not%20on%20your%20site.%20Please%20quote%20it.';
+
+  var TILES = [
+    {
+      href: WA,
+      panel: '100+ models in stock<br><em>not all listed online</em>',
+      sku: 'MADE TO YOUR SIZE',
+      h3: 'Send the size you need',
+      p: 'Width, depth, height and finish. We quote from our own workshop in Ganzhou and confirm the drawing before production.',
+      more: 'Ask on WhatsApp'
+    },
+    {
+      href: '../collections.html',
+      panel: '5 ranges<br><em>41 models online</em>',
+      sku: 'THE WHOLE CATALOGUE',
+      h3: 'See every range',
+      p: 'Shoe cabinets, display sideboards, wardrobes, dressing tables and desks — one board specification across all of them.',
+      more: 'All ranges'
+    }
+  ];
 
   function colsOf(grid) {
     var t = getComputedStyle(grid).gridTemplateColumns;
@@ -8,33 +27,39 @@
     return t.trim().split(/\s+/).length;
   }
 
+  function makeTile(cfg) {
+    var a = document.createElement('a');
+    a.className = 'card card-cta';
+    a.href = cfg.href;
+    if (cfg.href.indexOf('http') === 0) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+    a.innerHTML =
+      '<div class="ph ctabg"><span>' + cfg.panel + '</span></div>' +
+      '<div class="body">' +
+      '<div class="sku">' + cfg.sku + '</div>' +
+      '<h3>' + cfg.h3 + '</h3>' +
+      '<p>' + cfg.p + '</p>' +
+      '<div class="more">' + cfg.more + '</div>' +
+      '</div>';
+    return a;
+  }
+
   function fill(grid) {
     var olds = grid.querySelectorAll('.card-cta');
     for (var i = 0; i < olds.length; i++) olds[i].parentNode.removeChild(olds[i]);
 
-    var cards = grid.querySelectorAll('.card');
-    var n = cards.length;
+    var n = grid.querySelectorAll('.card').length;
     if (!n) return;
-
     var cols = colsOf(grid);
     var rem = n % cols;
     if (rem === 0) return;
 
-    var tile = document.createElement('a');
-    tile.className = 'card card-cta';
-    tile.href = WA;
-    tile.target = '_blank';
-    tile.rel = 'noopener';
-    tile.style.gridColumn = 'span ' + (cols - rem);
-    tile.innerHTML =
-      '<div class="ph ctabg"><span>100+ models in stock<br><em>not all listed online</em></span></div>' +
-      '<div class="body">' +
-      '<div class="sku">MADE TO YOUR SIZE</div>' +
-      '<h3>Send the size you need</h3>' +
-      '<p>Width, depth, height and finish. We quote from our own workshop in Ganzhou and confirm the drawing before production.</p>' +
-      '<div class="more">Ask on WhatsApp</div>' +
-      '</div>';
-    grid.appendChild(tile);
+    var need = cols - rem;
+    for (var k = 0; k < need; k++) {
+      grid.appendChild(makeTile(TILES[k % TILES.length]));
+    }
   }
 
   function run() {
@@ -62,7 +87,4 @@
   }
   window.addEventListener('load', boot);
   window.addEventListener('resize', function () { schedule(120); });
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('.grid')) setTimeout(run, 0);
-  }, true);
 })();
