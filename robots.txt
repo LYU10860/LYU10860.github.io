@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lyu10860.github.io/sitemap.xml
+Sitemap: https://mulanyunfactory.com/sitemap.xml
