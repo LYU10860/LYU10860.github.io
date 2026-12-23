@@ -233,7 +233,6 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
 .card-cta h3{font-size:17px;margin:6px 0 8px;font-weight:600}
 .card-cta p{font-size:13.5px;color:var(--muted);margin:0 0 16px}
 .card-cta .more{margin-top:auto;font-size:13px;font-weight:600;color:var(--navy)}
-.card-cta .more::after{content:" 92"}
 .card-cta:hover{box-shadow:0 12px 30px rgba(15,36,64,.10);transform:translateY(-2px)}
 @media (max-width:900px){
   .card-cta .ph.ctabg span{font-size:13px}
