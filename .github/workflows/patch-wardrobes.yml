@@ -1,0 +1,25 @@
+name: patch-wardrobes
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-wardrobes.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch missing page
+        run: |
+          curl -fsSL -m 60 -L "https://aka.doubaocdn.com/s/1JDuBeioge" -o collections/wardrobes.html
+          ls -l collections/
+      - name: commit
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git rm -q -f .github/workflows/site-sync.yml .github/workflows/site-sync2.yml || true
+          git add -A
+          git commit -m "Add wardrobes collection page; remove one-off sync workflows" || echo nothing
+          git push origin HEAD:main
