@@ -223,3 +223,23 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
 .widefig .shot{aspect-ratio:4/3;overflow:hidden;background:var(--cream);border:1px solid var(--line);border-radius:4px}
 .widefig .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .widefig figcaption{font-size:12.5px;color:var(--muted);padding:9px 2px 0;line-height:1.55}
+
+/* grid fill: last-row enquiry tile */
+.card-cta{background:#fff}
+.card-cta .ph.ctabg{aspect-ratio:4 / 5;background:linear-gradient(155deg,#1b3a60 0%,#0f2440 62%,#123050 100%);display:flex;align-items:center;justify-content:center;padding:26px 22px;text-align:center}
+.card-cta .ph.ctabg span{color:#fff;font-size:17px;line-height:1.45;font-weight:600;letter-spacing:.01em;font-family:Georgia,"Times New Roman",serif}
+.card-cta .ph.ctabg em{display:block;margin-top:12px;font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f0a868;font-family:inherit;font-weight:700}
+.card-cta .body{padding:18px 18px 20px;flex:1;display:flex;flex-direction:column}
+.card-cta h3{font-size:17px;margin:6px 0 8px;font-weight:600}
+.card-cta p{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.card-cta .more{margin-top:auto;font-size:13px;font-weight:600;color:var(--navy)}
+.card-cta .more::after{content:" 92"}
+.card-cta:hover{box-shadow:0 12px 30px rgba(15,36,64,.10);transform:translateY(-2px)}
+@media (max-width:900px){
+  .card-cta .ph.ctabg span{font-size:13px}
+  .card-cta .ph.ctabg em{font-size:10px;margin-top:8px}
+  .card-cta .body{padding:12px 12px 14px}
+  .card-cta h3{font-size:13.5px;line-height:1.32}
+  .card-cta p{font-size:12px;line-height:1.45}
+  .card-cta .more{font-size:12px}
+}
