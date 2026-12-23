@@ -242,3 +242,6 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
   .card-cta p{font-size:12px;line-height:1.45}
   .card-cta .more{font-size:12px}
 }
+.card-cta .ph.ctabg.alt{background:linear-gradient(155deg,#f7f5f1 0%,#efece4 70%,#e9e5dc 100%)}
+.card-cta .ph.ctabg.alt span{color:#0f2440}
+.card-cta .ph.ctabg.alt em{color:#e8752a}

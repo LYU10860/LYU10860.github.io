@@ -14,6 +14,7 @@
     {
       href: '../collections.html',
       panel: '5 ranges<br><em>41 models online</em>',
+      alt: true,
       sku: 'THE WHOLE CATALOGUE',
       h3: 'See every range',
       p: 'Shoe cabinets, display sideboards, wardrobes, dressing tables and desks — one board specification across all of them.',
@@ -36,7 +37,7 @@
       a.rel = 'noopener';
     }
     a.innerHTML =
-      '<div class="ph ctabg"><span>' + cfg.panel + '</span></div>' +
+      '<div class="ph ctabg' + (cfg.alt ? ' alt' : '') + '"><span>' + cfg.panel + '</span></div>' +
       '<div class="body">' +
       '<div class="sku">' + cfg.sku + '</div>' +
       '<h3>' + cfg.h3 + '</h3>' +
