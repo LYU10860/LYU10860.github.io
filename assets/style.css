@@ -193,7 +193,7 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
 .photoband .wrap .cap{font-size:12.5px;color:var(--muted);padding:11px 0 0;line-height:1.55}
 .photoband .wrap .cap{padding:14px 0 18px}
 .bandtight{padding:0}
-.photoband img.bandwide{width:100%;height:clamp(240px,30vw,520px);object-fit:cover;object-position:center;display:block}
+.photoband img.bandwide{width:100%;height:clamp(240px,30vw,520px);object-fit:cover;object-position:50% 55%;display:block}
 .phgrid figure .shot{aspect-ratio:4/3;overflow:hidden;background:var(--cream);border:1px solid var(--line);border-radius:4px}
 .phgrid figure .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
 .phgrid figure .shot:hover img{transform:scale(1.03)}
