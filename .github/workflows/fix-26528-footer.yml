@@ -1,0 +1,27 @@
+name: fix-26528-footer
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-26528-footer.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch page and verify footer link
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do curl -fsSL --retry 3 --max-time 180 https://aka.doubaocdn.com/s/IiDw2fUo6j -o products/xg-26528.html && break || sleep 5; done
+          test $(stat -c%s products/xg-26528.html) -gt 10000
+          grep -q 'collections/display-sideboards.html">Display sideboards' products/xg-26528.html
+          ! grep -q 'collections/shoe-cabinets.html">Display sideboards' products/xg-26528.html
+      - name: commit and push
+        run: |
+          git config user.name 'mu-seo-bot'
+          git config user.email 'lyu10860@gmail.com'
+          git add products/xg-26528.html
+          git commit -m 'fix: correct footer collection link on 26528' || echo 'nothing to commit'
+          git push
