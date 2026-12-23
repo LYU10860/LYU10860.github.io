@@ -1,0 +1,50 @@
+name: factory-grid-nine
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/factory-grid.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        shell: bash
+        run: |
+          set -euo pipefail
+          dl() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --retry 3 --retry-delay 3 --max-time 180 "$1" -o "$2" && [ -s "$2" ]; then
+                echo "OK $2 $(wc -c < "$2") bytes"; return 0
+              fi
+              echo "retry $i for $1"; sleep 6
+            done
+            echo "FAILED $1"; return 1
+          }
+          dl https://aka.doubaocdn.com/s/Jb8LtsO2YE assets/factory/spray-line.jpg
+          dl https://aka.doubaocdn.com/s/7Iojm2ngzT assets/factory/drying-line.jpg
+          dl https://aka.doubaocdn.com/s/2wjyVyLitF factory.html
+          dl https://aka.doubaocdn.com/s/glEF8yYQVU sitemap.xml
+      - name: Verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in assets/factory/spray-line.jpg assets/factory/drying-line.jpg; do
+            head -c 3 "$f" | od -An -tx1 | grep -q ffd8ff && echo "$f ok $(wc -c < "$f")"
+          done
+          echo "figures: $(grep -c '<figure>' factory.html)"
+          grep -c 'spray-line\|drying-line' factory.html sitemap.xml
+          python3 -c "import xml.dom.minidom as m; m.parse('sitemap.xml'); print('xml ok')"
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/factory/spray-line.jpg assets/factory/drying-line.jpg factory.html sitemap.xml
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Factory page: add spray and drying line photos, 3x3 process grid"
+            git push
+          fi
