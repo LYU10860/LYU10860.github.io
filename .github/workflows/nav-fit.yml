@@ -1,0 +1,36 @@
+name: nav-fit
+on:
+  push:
+    paths:
+      - '.github/workflows/nav-fit.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tighten desktop nav between 861 and 1040px
+        run: |
+          if grep -q "nav-fit v5" assets/style.css; then
+            echo "already present"
+          else
+            cat >> assets/style.css <<'CSS'
+
+          /* ---- nav-fit v5 (7 nav items) ---- */
+          @media(min-width:861px) and (max-width:1080px){
+            .nav ul{gap:15px;font-size:13px}
+            .brand{font-size:13px}
+            .brand .mark{width:24px;height:24px;font-size:11px}
+            .nav .cta{padding:8px 12px;font-size:13px}
+          }
+          CSS
+          fi
+          tail -8 assets/style.css
+      - name: Commit
+        run: |
+          git config user.name "seo-pass-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/style.css
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "style(nav): fit seven nav items on mid-width desktop" && git push; fi
