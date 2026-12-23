@@ -1,0 +1,53 @@
+name: sideboard-xg3016
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sideboard-3016.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        shell: bash
+        run: |
+          set -euo pipefail
+          dl() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --retry 3 --retry-delay 3 --max-time 180 "$1" -o "$2" && [ -s "$2" ]; then
+                echo "OK $2 $(wc -c < "$2")"; return 0
+              fi
+              echo "retry $i"; sleep 6
+            done
+            echo "FAILED $1"; return 1
+          }
+          dl https://aka.doubaocdn.com/s/EldiqNxtJ0 assets/products/xg-3016.jpg
+          dl https://aka.doubaocdn.com/s/kCNqZ2FujC assets/products/xg-20.jpg
+          dl https://aka.doubaocdn.com/s/O7sfVVWwxd products/xg-3016.html
+          dl https://aka.doubaocdn.com/s/DWXGG7yKkh collections/display-sideboards.html
+          dl https://aka.doubaocdn.com/s/v3EaSmZVdN collections.html
+          dl https://aka.doubaocdn.com/s/122MqJg2MP sitemap.xml
+      - name: Verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in assets/products/xg-3016.jpg assets/products/xg-20.jpg; do
+            head -c 3 "$f" | od -An -tx1 | grep -q ffd8ff && echo "$f ok $(wc -c < "$f")"
+          done
+          echo "cards=$(grep -c 'class=.card.' collections/display-sideboards.html)"
+          grep -q '8 models' collections/display-sideboards.html && echo count-ok
+          grep -q 'xg-3016' sitemap.xml && echo sitemap-ok
+          python3 -c "import xml.dom.minidom as m; m.parse('sitemap.xml'); print('xml ok')"
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/products/xg-3016.jpg assets/products/xg-20.jpg products/xg-3016.html collections/display-sideboards.html collections.html sitemap.xml
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Add model XG-3016 sideboard: product page, category card, sitemap"
+            git push
+          fi
