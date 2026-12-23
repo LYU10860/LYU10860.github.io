@@ -1,0 +1,37 @@
+name: gridfill-cssfix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gridfill-cssfix.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Drop broken arrow rule
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('assets/style.css')
+          s = p.read_text(encoding='utf-8')
+          before = s
+          s = re.sub(r'\.card-cta \.more::after\{[^}]*\}\n?', '', s)
+          p.write_text(s, encoding='utf-8')
+          print('changed', len(before) - len(s))
+          PY
+          grep -n 'card-cta .more' assets/style.css || echo "no leftover rule"
+          grep -n '.card .more::after' assets/style.css
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/style.css
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Grid CTA: remove broken arrow rule"
+            git push
+          fi
