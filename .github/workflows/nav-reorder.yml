@@ -1,0 +1,54 @@
+name: nav-reorder
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nav-reorder.yml'
+permissions:
+  contents: write
+jobs:
+  nav:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retitle and reorder header nav on every page
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import re,glob
+          ITEMS=[("about.html","Company Profile"),("collections.html","Products"),("factory.html","Factory Workshop"),
+                 ("oem-odm.html","OEM"),("faq.html","FAQ"),("inquiry.html","Enquiry"),("index.html#contact","Contact")]
+          def build(p):
+              return "\n      "+"\n      ".join('<li><a href="%s%s">%s</a></li>'%(p,h,t) for h,t in ITEMS)+"\n    "
+          files=sorted(glob.glob("*.html")+glob.glob("products/*.html")+glob.glob("collections/*.html"))
+          changed=[]; miss=[]
+          for f in files:
+              s=open(f,encoding="utf-8").read()
+              pre="../" if (f.startswith("products/") or f.startswith("collections/")) else ""
+              m=re.search(r'(class="wrap nav".*?<ul>)(.*?)(</ul>)',s,re.S)
+              if not m:
+                  miss.append(f); continue
+              new=s[:m.start(2)]+build(pre)+s[m.end(2):]
+              if new!=s:
+                  open(f,"w",encoding="utf-8").write(new); changed.append(f)
+          print("files",len(files),"changed",len(changed),"no-nav",len(miss))
+          print("no-nav list:",miss)
+          for f in changed:
+              s=open(f,encoding="utf-8").read()
+              m=re.search(r'class="wrap nav".*?<ul>(.*?)</ul>',s,re.S).group(1)
+              assert m.count("<li>")==7, f
+              assert "Company Profile" in m and ">Products<" in m and "Factory Workshop" in m and "#contact\">Contact" in m, f
+              assert "Collection<" not in m and ">About<" not in m, f
+          print("nav verified on all changed pages")
+          PYEOF
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "nav-bot"
+          git config user.email "nav-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Nav: Company Profile / Products / Factory Workshop + Contact to the end"
+            git push
+          fi
