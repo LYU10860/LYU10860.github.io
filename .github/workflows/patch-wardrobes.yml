@@ -1,4 +1,4 @@
-name: patch-wardrobes2
+name: patch-wardrobes3
 on:
   push:
     paths:
@@ -8,20 +8,25 @@ permissions:
 jobs:
   fix:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: fetch and commit
-        shell: bash
+      - name: fetch
         run: |
-          set -x
-          curl -fSL -m 90 -o collections/wardrobes.html "https://aka.doubaocdn.com/s/1JDuBeioge"
-          echo "bytes=$(wc -c < collections/wardrobes.html)"
+          set +e
+          for i in 1 2 3; do
+            curl -fSL -m 60 -o /tmp/wd.html "https://aka.doubaocdn.com/s/WaRD2UdHQT" && break
+            echo "retry $i"; sleep 5
+          done
+          echo "bytes=$(wc -c < /tmp/wd.html)"
+          mkdir -p collections && cp /tmp/wd.html collections/wardrobes.html
+      - name: commit
+        run: |
+          set +e
           git config user.name "site-bot"
           git config user.email "site-bot@users.noreply.github.com"
-          git rm -f .github/workflows/site-sync.yml .github/workflows/site-sync2.yml || echo "rm skipped"
+          git rm -f .github/workflows/site-sync.yml .github/workflows/site-sync2.yml .github/workflows/patch-wardrobes.yml || true
           git add -A
-          git status --short | head -n 20
-          git commit -m "Add wardrobes collection page and drop one-off sync workflows" || echo "no changes"
+          git commit -m "Add wardrobes collection page; remove one-off workflow files" || true
           git push origin HEAD:main
-          echo PUSH_OK
+          echo PUSH_DONE
