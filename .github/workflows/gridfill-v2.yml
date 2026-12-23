@@ -1,0 +1,33 @@
+name: gridfill-v2
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gridfill-v2.yml'
+permissions:
+  contents: write
+jobs:
+  upd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace script
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            if curl -fsSL --retry 3 --retry-delay 3 --max-time 120 https://aka.doubaocdn.com/s/ZYOmxvziAz -o assets/gridfill.js && [ -s assets/gridfill.js ]; then echo ok; break; fi
+            echo retry; sleep 5
+          done
+          wc -c assets/gridfill.js
+          grep -q 'setTimeout(run, 2500)' assets/gridfill.js
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/gridfill.js
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Grid CTA: retry after late stylesheet"
+            git push
+          fi
