@@ -1,0 +1,45 @@
+name: gridfill-v4
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gridfill-v4.yml'
+permissions:
+  contents: write
+jobs:
+  upd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update script and alt CSS
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5; do
+            if curl -fsSL --retry 3 --retry-delay 3 --max-time 120 https://aka.doubaocdn.com/s/4MQmindAop -o assets/gridfill.js && [ -s assets/gridfill.js ]; then echo ok; break; fi
+            echo retry; sleep 5
+          done
+          wc -c assets/gridfill.js
+          grep -q 'ctabg' assets/gridfill.js
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('assets/style.css')
+          s = p.read_text(encoding='utf-8')
+          extra = ('\n.card-cta .ph.ctabg.alt{background:linear-gradient(155deg,#f7f5f1 0%,#efece4 70%,#e9e5dc 100%)}\n'
+                   '.card-cta .ph.ctabg.alt span{color:#0f2440}\n'
+                   '.card-cta .ph.ctabg.alt em{color:#e8752a}\n')
+          if '.ctabg.alt' not in s:
+              p.write_text(s.rstrip() + extra, encoding='utf-8')
+              print('alt css appended')
+          PY
+          grep -c 'ctabg.alt' assets/style.css
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "factory-photo-bot"
+          git config user.email "factory-photo-bot@users.noreply.github.com"
+          git add assets/gridfill.js assets/style.css
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "Grid CTA: lighter second tile"
+            git push
+          fi
