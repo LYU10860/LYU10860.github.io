@@ -26,24 +26,25 @@ def paras(items):
 
 start_tag = '      <div class="bil">'
 if src.count(start_tag) != 1:
-    raise SystemExit("anchor <div class=\"bil\"> not unique: %d" % src.count(start_tag))
+    raise SystemExit("anchor not unique: %d" % src.count(start_tag))
 
 end_tag = "\n\n      <h2>What we make</h2>"
 if src.count(end_tag) != 1:
     raise SystemExit("end anchor not unique: %d" % src.count(end_tag))
 
-new_bil = (
-    '      <div class="bil">\n'
-    '        <div class="col">\n'
-    '          <div class="lang">English</div>\n'
-    + paras(EN) + '\n'
-    '        </div>\n'
-    '        <div class="col zh">\n'
-    '          <div class="lang">\u4e2d\u6587</div>\n'
-    + paras(ZH) + '\n'
-    '        </div>\n'
-    '      </div>'
-)
+lines = [
+    '      <div class="bil">',
+    '        <div class="col">',
+    '          <div class="lang">English</div>',
+    paras(EN),
+    '        </div>',
+    '        <div class="col zh">',
+    '          <div class="lang">\u4e2d\u6587</div>',
+    paras(ZH),
+    '        </div>',
+    '      </div>',
+]
+new_bil = "\n".join(lines)
 
 s = src.index(start_tag)
 e = src.index(end_tag)
@@ -51,6 +52,7 @@ new = src[:s] + new_bil + src[e:]
 
 if new == src:
     raise SystemExit("nothing changed")
+
 for probe in ["32000 \u591a\u5e73\u65b9", "solid-wood and panel furniture", "full-chain solution"]:
     if probe not in new:
         raise SystemExit("probe missing: " + probe)
