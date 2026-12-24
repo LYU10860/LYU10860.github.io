@@ -1,4 +1,5 @@
 name: one-shot-about-profile
+# rerun 2: fix one Chinese character
 on:
   push:
     paths:
