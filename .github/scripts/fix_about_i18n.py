@@ -37,13 +37,15 @@ reps = [
         "Eighteen years in this business means most of our time now goes on the practical problems overseas buyers run into when sourcing from China, which is why buying from us is quieter than it usually is.",
     ),
     (
-        "\u6211\u4eef\u8d70\u7684\u662f\u5236\u9020\u8eaf\u7ebf\uff0c\u5ffc\uffff\uff1e",
-        "\u6211\u4eef\u8d70\u7684\u662f\u5236\u9020\u8eaf\u7ebf\uff0c\u5ffc\uffff\uff1e",
+        "而不是目录转卖：打样的车间，就是做柜的车间。",
+        "不做拿货转手：给您打样的车间，就是给您批量出货的车间。",
     ),
 ]
 
-# Chinese line handled separately below with exact match
-zh_old = "\u6211\u4eef\u8d70\u7684\u662f\u5236\u9020\u8eaf\u7ebf\uff0c\u5ffc\u4eca\u4ed6\u5f15\u7528\uff1e"
+for old, new in reps:
+    n = s.count(old)
+    assert n == 1, 'expected exactly 1 match, got %d for: %s' % (n, old[:60])
+    s = s.replace(old, new)
 
 p.write_text(s, encoding='utf-8')
-print('placeholder')
+print('about.html patched: %d replacements' % len(reps))
