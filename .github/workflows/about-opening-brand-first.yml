@@ -1,0 +1,39 @@
+name: about-opening-brand-first
+# one-shot: rewrite the opening sentence to brand + legal entity form
+on:
+  push:
+    paths:
+      - '.github/workflows/about-opening-brand-first.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rewrite opening sentence
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('about.html')
+          s = p.read_text(encoding='utf-8')
+          pairs = [
+              ("中国赣州沐蓝韵家具有限公司坐落于江西省赣州市",
+               "沐蓝韵（Mu Lan Yun）是赣州天之蓝家具有限公司的对外品牌，公司坐落于江西省赣州市"),
+              ("Mu Lan Yun Furniture is based in Ganzhou, Jiangxi Province",
+               "Mu Lan Yun Furniture is the trade brand of Ganzhou Tianzhilan Furniture Co., Ltd. The company is based in Ganzhou, Jiangxi Province"),
+          ]
+          for old, new in pairs:
+              if s.count(old) != 1:
+                  raise SystemExit('anchor count %d: %s' % (s.count(old), old))
+              s = s.replace(old, new)
+          p.write_text(s, encoding='utf-8')
+          print('ok', len(s))
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "mu-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add about.html
+          git commit -m "About: opening sentence now brand + legal entity"
+          git push
