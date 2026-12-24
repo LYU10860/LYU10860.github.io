@@ -1,0 +1,46 @@
+name: hero-cta-stack
+
+on:
+  push:
+    paths:
+      - '.github/workflows/hero-cta-stack.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Append mobile CTA stack rule
+        run: |
+          cat > /tmp/css_edit.py <<'PY'
+          import io, sys
+          path = 'assets/style.css'
+          s = io.open(path, encoding='utf-8').read()
+          if 'hero cta stack on mobile' in s:
+              print('already applied')
+              sys.exit(0)
+          block = ('\n/* ---- hero cta stack on mobile (v6) ---- */\n'
+                   '@media(max-width:860px){\n'
+                   '  .hero .btns{flex-direction:column;align-items:stretch}\n'
+                   '  .hero .btns .btn{display:block;width:100%;text-align:center;padding:14px 18px}\n'
+                   '}\n')
+          io.open(path, 'w', encoding='utf-8').write(s.rstrip() + '\n' + block)
+          print('css appended')
+          PY
+          python3 /tmp/css_edit.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add assets/style.css
+          if git diff --staged --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "style(site): stack hero CTAs full-width on mobile"
+            git push
+          fi
