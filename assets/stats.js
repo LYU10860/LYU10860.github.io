@@ -118,6 +118,9 @@
   }
 
   function init() {
+    // never show the banner or send hits from the owner's admin console
+    if (window.location.pathname.indexOf("/admin/") > -1) return;
+
     var consent = lsGet(CONSENT_KEY);
     if (consent === "granted") { start(); }
     else if (!consent) { showBar(); }
