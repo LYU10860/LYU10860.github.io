@@ -17,7 +17,7 @@
       alt: true,
       sku: 'THE WHOLE CATALOGUE',
       h3: 'See every range',
-      p: 'Shoe cabinets, display sideboards, wardrobes, dressing tables and desks — one board specification across all of them.',
+      p: 'Ten ranges — shoe cabinets, sideboards, wardrobes, dressing tables, desks, coffee and dining tables, accent chairs, TV stands and side tables.',
       more: 'All ranges'
     }
   ];

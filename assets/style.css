@@ -288,3 +288,32 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
   .cs.on .csthumb{border-color:#e0701f;box-shadow:0 0 0 1px #e0701f}
 }
 /* ==== end category strip ==== */
+
+/* ==== collections hub 5x2 + sticky footer 2026-12-27 ==== */
+body{display:flex;flex-direction:column;min-height:100vh}
+body>footer{margin-top:auto}
+
+@media(min-width:1081px){
+  .grid.grid-cats{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  .grid.grid-cats .card .body{padding:14px 14px 16px}
+  .grid.grid-cats .card .sku{font-size:11px}
+  .grid.grid-cats .card h3{font-size:15px;margin:5px 0 6px}
+  .grid.grid-cats .card p{font-size:12px;line-height:1.55;margin:0 0 12px}
+  .grid.grid-cats .card .more{font-size:12px}
+}
+@media(min-width:861px) and (max-width:1080px){
+  .grid.grid-cats{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .grid.grid-cats .card .body{padding:12px 12px 14px}
+  .grid.grid-cats .card .sku{font-size:10.5px}
+  .grid.grid-cats .card h3{font-size:13.5px;margin:4px 0 5px}
+  .grid.grid-cats .card p{font-size:11.5px;line-height:1.5;margin:0 0 10px}
+  .grid.grid-cats .card .more{font-size:11.5px}
+  /* 分类条同步 5 列，10 格保持 5x2 */
+  .catstrip .csgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .catstrip .cs{padding:7px 8px;gap:8px}
+  .catstrip .cstxt b{font-size:12px}
+  .catstrip .csthumb,.catstrip .csthumb img{width:32px;height:32px}
+  /* 平板页脚改 2x2，避免第四列掉行 */
+  footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px}
+  footer .copy{grid-column:1/-1;margin-top:0}
+}
