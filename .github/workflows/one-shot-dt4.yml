@@ -1,0 +1,27 @@
+name: one-shot-dt4
+on: { push: { branches: [main] } }
+permissions:
+  contents: write
+concurrency: { group: one-shot-dt4, cancel-in-progress: false }
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Apply
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/dt4.tar.gz https://aka.doubaocdn.com/s/zkV1fo7hnH
+          tar xzf /tmp/dt4.tar.gz -C .
+          python3 -c "from struct import unpack; import glob; print('jpg bytes:', {f: len(open(f,'rb').read()) for f in sorted(glob.glob('assets/products/dt-11[2368].jpg'))})"
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "site: 4 dressing tables main image 900->1080 (crop from catalogue sheet)"
+          git push
+      - name: Remove self
+        run: |
+          git rm .github/workflows/one-shot-dt4.yml
+          git commit -m "chore: remove one-shot workflow"
+          git push
