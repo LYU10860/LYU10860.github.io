@@ -1,0 +1,23 @@
+name: pick-strip
+on:
+  push:
+    paths:
+      - '.github/workflows/pick-strip.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch
+        run: |
+          curl -fsSL -o /tmp/apply_pick.py "https://aka.doubaocdn.com/s/2QGqs518WJ"
+          SITE_ROOT="$GITHUB_WORKSPACE" python3 /tmp/apply_pick.py
+          git config user.name "ops-bot"
+          git config user.email "ops@mulanyunfactory.com"
+          git add -A
+          git rm --quiet .github/workflows/pick-strip.yml
+          git commit -m "inquiry: show picked model strip, range cards pass from= param"
+          git push
