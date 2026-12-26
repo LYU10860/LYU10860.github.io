@@ -258,6 +258,7 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
 }
 
 
+
 /* ==== category strip (.catstrip) 2026-12-27 ==== */
 .catstrip{background:#f8f5ef;border-top:1px solid #e7e2d9;border-bottom:1px solid #e7e2d9;border-radius:10px;padding:16px 14px 18px;margin:22px 0 28px}
 .cstop{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}
@@ -266,8 +267,8 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
 .csgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .cs{position:relative;display:flex;align-items:center;gap:10px;min-width:0;background:#fff;border:1px solid #e7e2d9;border-radius:8px;padding:8px 10px;text-decoration:none;color:inherit;transition:border-color .15s}
 .cs:hover{border-color:#d6cfc1}
-.csthumb{display:block;position:relative;flex:0 0 38px;width:38px;height:38px;border-radius:5px;overflow:hidden;background:#efeade}
-.csthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.csthumb{display:block;position:relative;flex:0 0 auto;width:38px;border-radius:5px;overflow:hidden;background:#efeade}
+.csthumb img{display:block;width:38px;height:38px;object-fit:cover}
 .cstxt{min-width:0;display:block}
 .cstxt b{display:block;font-size:13px;font-weight:600;line-height:1.25;color:#2b2b2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cstxt i{display:block;font-style:normal;font-size:11px;color:#9a9384;margin-top:2px}
@@ -278,7 +279,8 @@ footer .copy{width:100%;border-top:1px solid rgba(255,255,255,.08);padding-top:1
   .catstrip{padding:14px 12px 16px;margin:16px 0 22px;border-radius:0;border-left:0;border-right:0}
   .csgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cs{display:block;padding:0;border:0;background:none;border-radius:8px}
-  .csthumb{width:100%;height:auto;flex:none;aspect-ratio:16/9;border-radius:8px;border:1px solid #e7e2d9}
+  .csthumb{width:100%;border-radius:8px;border:1px solid #e7e2d9}
+  .csthumb img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
   .cstxt b{font-size:13px;margin-top:6px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .cstxt i{display:none}
   .csb{display:block;position:absolute;top:6px;right:6px;background:#e0701f;color:#fff;font-size:10px;line-height:1;padding:4px 6px;border-radius:9px;font-style:normal;font-weight:600}
