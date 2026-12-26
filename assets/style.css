@@ -317,3 +317,13 @@ body>footer{margin-top:auto}
   footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px}
   footer .copy{grid-column:1/-1;margin-top:0}
 }
+
+/* ==== model picker strip on inquiry 2026-12-27 ==== */
+.pickbar{display:flex;gap:16px;align-items:flex-start;background:#F6F1E8;border-left:4px solid #D2691E;padding:16px 18px;margin:22px 0 26px}
+.pickbar[hidden]{display:none}
+.pickbar img{width:96px;height:120px;object-fit:cover;border-radius:4px;background:#fff;flex:0 0 auto}
+.pickbar .picksku{font-weight:700;font-size:15px;color:#1B2A41;letter-spacing:.02em;margin-bottom:6px}
+.pickbar p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:#3d4757}
+.pickbar .picklinks{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+.pickbar .picklinks a{color:#B4531B;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(180,83,27,.35)}
+@media(max-width:640px){.pickbar{gap:12px;padding:14px}.pickbar img{width:78px;height:98px}.pickbar .picksku{font-size:14px}.pickbar p{font-size:12.5px}}
