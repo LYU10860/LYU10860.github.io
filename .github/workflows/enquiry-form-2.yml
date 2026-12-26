@@ -1,0 +1,30 @@
+name: enquiry-form-2
+on:
+  push:
+    branches: [main]
+    paths:
+      - '_tools/trigger.txt'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate patched page
+        run: |
+          set -e
+          curl -fsSL --retry 4 --max-time 90 "https://aka.doubaocdn.com/s/aUMg9RNgS0" -o /tmp/inquiry.html
+          python3 -c "import io,sys;h=io.open('/tmp/inquiry.html',encoding='utf-8').read();n=len(h.encode());need=['id=\"enq-form\"','formsubmit.co/ajax/','</html>'];bad=[x for x in need if x not in h];print('bytes',n,'missing',bad);sys.exit(1 if bad or n<15000 else 0)"
+          cp /tmp/inquiry.html inquiry.html
+      - name: Commit result and remove tooling
+        run: |
+          set -e
+          git config user.name "site-ops-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add inquiry.html
+          git rm -q _tools/trigger.txt
+          git rm -q .github/workflows/enquiry-form.yml
+          git rm -q .github/workflows/enquiry-form-2.yml
+          git commit -m "inquiry: real form backend (FormSubmit) with WhatsApp fallback"
+          git push
