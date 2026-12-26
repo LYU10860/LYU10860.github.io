@@ -34,6 +34,11 @@
 .fgrp{margin:26px 0 18px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
 .formbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
 .formnote{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6}
+.formbtns button.btn{border:0;font-family:inherit;cursor:pointer;line-height:1.4}
+.formbtns button.btn[disabled]{opacity:.6;cursor:default}
+#form-status{font-size:13.5px;line-height:1.65;margin-top:12px}
+#form-status.ok{color:#1c7a42}
+#form-status.err{color:#b3412a}
 @media(max-width:640px){.row{grid-template-columns:1fr}}
 </style>
 <meta property="og:type" content="website">
@@ -103,21 +108,27 @@
 
     <div class="note" style="max-width:720px"><strong>Who you are dealing with / 对接主体：</strong>Mu Lan Yun Furniture is the trade brand of Ganzhou Tianzhilan Furniture Co., Ltd.（赣州天之蓝家具有限公司）. Enquiries, quotations, proforma invoices and the remitting account are all handled under that legal entity name — 收款账户名称即营业执照主体.</div>
 
-    <div class="form">
+    <form class="form" id="enq-form" action="https://formsubmit.co/ajax/lyu10860@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="New website enquiry - Mu Lan Yun">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_replyto" id="f-replyto" value="">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+
       <div class="row">
         <div class="fld">
           <label for="f-country">1. Country <span class="req">*</span></label>
-          <input id="f-country" type="text" placeholder="e.g. United Arab Emirates">
+          <input id="f-country" name="country" type="text" placeholder="e.g. United Arab Emirates" autocomplete="country-name">
         </div>
         <div class="fld">
           <label for="f-city">City <span class="req">*</span></label>
-          <input id="f-city" type="text" placeholder="e.g. Dubai">
+          <input id="f-city" name="city" type="text" placeholder="e.g. Dubai" autocomplete="address-level2">
         </div>
       </div>
 
       <div class="fld">
         <label for="f-type">2. Are you a distributor, wholesaler or something else? <span class="req">*</span></label>
-        <select id="f-type">
+        <select id="f-type" name="business_type">
           <option value="">Please select</option>
           <option>Distributor</option>
           <option>Wholesaler</option>
@@ -131,7 +142,7 @@
 
       <div class="fld">
         <label for="f-sourced">3. Have you purchased furniture from China before? <span class="req">*</span></label>
-        <select id="f-sourced">
+        <select id="f-sourced" name="purchased_before">
           <option value="">Please select</option>
           <option>Yes, regularly (containers every year)</option>
           <option>Yes, occasionally</option>
@@ -145,33 +156,33 @@
       <div class="row">
         <div class="fld">
           <label for="f-wa">WhatsApp number <span class="req">*</span> <span class="hint">with country code</span></label>
-          <input id="f-wa" type="tel" inputmode="tel" placeholder="+971 50 123 4567" autocomplete="tel">
+          <input id="f-wa" name="whatsapp" type="tel" inputmode="tel" placeholder="+971 50 123 4567" autocomplete="tel">
         </div>
         <div class="fld">
           <label for="f-phone">Phone / mobile <span class="hint">if different</span></label>
-          <input id="f-phone" type="tel" inputmode="tel" placeholder="+971 4 123 4567">
+          <input id="f-phone" name="phone" type="tel" inputmode="tel" placeholder="+971 4 123 4567">
         </div>
       </div>
 
       <div class="row">
         <div class="fld">
           <label for="f-email">Email</label>
-          <input id="f-email" type="email" placeholder="you@company.com" autocomplete="email">
+          <input id="f-email" name="email" type="email" placeholder="you@company.com" autocomplete="email">
         </div>
         <div class="fld">
           <label for="f-name">Your name</label>
-          <input id="f-name" type="text" placeholder="e.g. Ahmed" autocomplete="name">
+          <input id="f-name" name="name" type="text" placeholder="e.g. Ahmed" autocomplete="name">
         </div>
       </div>
 
       <div class="row">
         <div class="fld">
           <label for="f-company">Company</label>
-          <input id="f-company" type="text" placeholder="Company name" autocomplete="organization">
+          <input id="f-company" name="company" type="text" placeholder="Company name" autocomplete="organization">
         </div>
         <div class="fld">
           <label for="f-website">Website / social page</label>
-          <input id="f-website" type="text" placeholder="Optional">
+          <input id="f-website" name="website" type="text" placeholder="Optional">
         </div>
       </div>
 
@@ -180,29 +191,31 @@
       <div class="row">
         <div class="fld">
           <label for="f-models">Models or categories</label>
-          <input id="f-models" type="text" placeholder="e.g. XG9, XG95, shoe cabinets">
+          <input id="f-models" name="models" type="text" placeholder="e.g. XG9, XG95, shoe cabinets">
         </div>
         <div class="fld">
           <label for="f-qty">Target quantity / container</label>
-          <input id="f-qty" type="text" placeholder="e.g. 1x40HQ, 300 pcs">
+          <input id="f-qty" name="quantity" type="text" placeholder="e.g. 1x40HQ, 300 pcs">
         </div>
       </div>
 
       <div class="fld">
         <label for="f-msg">Anything else we should know</label>
-        <textarea id="f-msg" placeholder="Target price, finish, packing requirement, delivery schedule..."></textarea>
+        <textarea id="f-msg" name="message" placeholder="Target price, finish, packing requirement, delivery schedule..."></textarea>
       </div>
 
       <div class="formbtns">
-        <a class="btn primary" id="btn-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
-        <a class="btn ghost" id="btn-mail" href="#" style="border-color:#cfd6de;color:var(--navy)">Send by email</a>
+        <button type="submit" class="btn primary" id="btn-send">Send enquiry</button>
+        <a class="btn" id="btn-wa" href="https://wa.me/8618970741194" target="_blank" rel="noopener" style="border:1px solid #cfd6de;color:var(--navy)">Send on WhatsApp instead</a>
       </div>
 
+      <div id="form-status" role="status" aria-live="polite"></div>
+
       <div class="formnote">
-        Your answers are not stored on this website — they are put into a message you send yourself, so nothing is collected until you press send. We use your number only to reply to this enquiry.<br>
+        Your answers go straight to our sales inbox — nothing is stored on this website. We use your number only to reply to this enquiry. If the form fails, the WhatsApp button carries the same answers.<br>
         WhatsApp / WeChat: +86 189 7074 1194 &nbsp;·&nbsp; Email: <a href="mailto:lyu10860@gmail.com">lyu10860@gmail.com</a>
       </div>
-    </div>
+    </form>
 
     <p class="note" style="max-width:720px;margin-top:26px">Prefer to skip the form? Message us directly on WhatsApp with the model numbers you need — we will ask the same questions there.</p>
   </div>
@@ -240,55 +253,80 @@
 <script>
 (function(){
   var WA = '8618970741194';
-  var MAIL = 'lyu10860@gmail.com';
-  var fields = {country:'f-country',city:'f-city',type:'f-type',sourced:'f-sourced',wa:'f-wa',phone:'f-phone',email:'f-email',name:'f-name',company:'f-company',website:'f-website',models:'f-models',qty:'f-qty',msg:'f-msg'};
+  var form = document.getElementById('enq-form');
+  if(!form) return;
+  var ENDPOINT = form.getAttribute('action');
+  var statusEl = document.getElementById('form-status');
+  var btnSend = document.getElementById('btn-send');
+  var btnWa = document.getElementById('btn-wa');
   function val(id){var el=document.getElementById(id);return el?(el.value||'').trim():'';}
-  function build(){
-    var d={};
-    for(var k in fields){d[k]=val(fields[k]);}
-    var problems=[];
-    if(!d.country||!d.city) problems.push('country and city');
+  function setStatus(msg,cls){ if(!statusEl) return; statusEl.textContent = msg||''; statusEl.className = cls||''; }
+  function collect(){
+    var d = {
+      country: val('f-country'), city: val('f-city'), type: val('f-type'), sourced: val('f-sourced'),
+      wa: val('f-wa'), phone: val('f-phone'), email: val('f-email'), name: val('f-name'),
+      company: val('f-company'), website: val('f-website'), models: val('f-models'),
+      qty: val('f-qty'), msg: val('f-msg')
+    };
+    var problems = [];
+    if(!d.country || !d.city) problems.push('country and city');
     if(!d.type) problems.push('business type');
     if(!d.sourced) problems.push('whether you have purchased from China before');
     if(!d.wa) problems.push('WhatsApp number');
-    if(problems.length){
-      alert('Please complete: '+problems.join(', ')+'.');
+    if(problems.length){ setStatus('Please complete: ' + problems.join(', ') + '.', 'err'); return null; }
+    if(d.wa.replace(/[^0-9]/g,'').length < 7){
+      setStatus('Please enter a full WhatsApp number with country code, e.g. +971 50 123 4567.', 'err');
       return null;
     }
-    var digits = d.wa.replace(/[^0-9]/g,'');
-    if(digits.length < 7){
-      alert('Please enter a full WhatsApp number with country code, e.g. +971 50 123 4567.');
-      return null;
-    }
-    var L=['New enquiry from the Mu Lan Yun website'];
+    return d;
+  }
+  function text(d){
+    var L = ['New enquiry from the Mu Lan Yun website',''];
+    L.push('WhatsApp: ' + d.wa);
+    if(d.phone) L.push('Phone: ' + d.phone);
+    if(d.email) L.push('Email: ' + d.email);
     L.push('');
-    L.push('WhatsApp: '+d.wa);
-    if(d.phone) L.push('Phone: '+d.phone);
-    if(d.email) L.push('Email: '+d.email);
-    L.push('');
-    L.push('Country / City: '+d.country+' / '+d.city);
-    L.push('Business type: '+d.type);
-    L.push('Purchased from China before: '+d.sourced);
-    if(d.models) L.push('Models / categories: '+d.models);
-    if(d.qty) L.push('Target quantity: '+d.qty);
-    if(d.name) L.push('Name: '+d.name);
-    if(d.company) L.push('Company: '+d.company);
-    if(d.website) L.push('Website: '+d.website);
-    if(d.msg) L.push('Notes: '+d.msg);
+    L.push('Country / City: ' + d.country + ' / ' + d.city);
+    L.push('Business type: ' + d.type);
+    L.push('Purchased from China before: ' + d.sourced);
+    if(d.models) L.push('Models / categories: ' + d.models);
+    if(d.qty) L.push('Target quantity: ' + d.qty);
+    if(d.name) L.push('Name: ' + d.name);
+    if(d.company) L.push('Company: ' + d.company);
+    if(d.website) L.push('Website: ' + d.website);
+    if(d.msg) L.push('Notes: ' + d.msg);
     return L.join('\n');
   }
-  document.getElementById('btn-wa').addEventListener('click', function(e){
-    var t = build();
-    if(!t){e.preventDefault();return;}
-    this.href = 'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
-  });
-  document.getElementById('btn-mail').addEventListener('click', function(e){
-    var t = build();
-    if(!t){e.preventDefault();return;}
-    this.href = 'mailto:'+MAIL+'?subject='+encodeURIComponent('Furniture enquiry - '+val('f-country'))+'&body='+encodeURIComponent(t);
+  function fallback(d, why){
+    btnWa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text(d));
+    setStatus(why + ' Please press the WhatsApp button below — your answers are already filled in.', 'err');
+  }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = collect();
+    if(!d) return;
+    setStatus('Sending your enquiry…','');
+    btnSend.disabled = true;
+    btnSend.textContent = 'Sending…';
+    var fd = new FormData(form);
+    if(d.email) fd.set('_replyto', d.email);
+    fd.set('_subject', 'New website enquiry - ' + d.country + (d.company ? ' - ' + d.company : ''));
+    fetch(ENDPOINT, {method:'POST', body:fd, headers:{'Accept':'application/json'}})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(String(j.success) === 'true'){
+          btnWa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text(d));
+          form.reset();
+          setStatus('Thank you — your enquiry has reached our sales team. We reply within one working day (China time) to the WhatsApp number you gave.', 'ok');
+        } else {
+          fallback(d, 'The form could not be sent just now.');
+        }
+      })
+      .catch(function(){ fallback(d, 'Network problem on the way to our server.'); })
+      .then(function(){ btnSend.disabled = false; btnSend.textContent = 'Send enquiry'; });
   });
   var m = new URLSearchParams(location.search).get('model');
-  if(m){var el=document.getElementById('f-models'); if(el && !el.value){el.value=m;}}
+  if(m){ var el = document.getElementById('f-models'); if(el && !el.value) el.value = m; }
 })();
 </script>
 
