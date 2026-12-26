@@ -13,7 +13,7 @@
     },
     {
       href: '../collections.html',
-      panel: '5 ranges<br><em>41 models online</em>',
+      panel: '10 ranges<br><em>205 models online</em>',
       alt: true,
       sku: 'THE WHOLE CATALOGUE',
       h3: 'See every range',
