@@ -1,0 +1,40 @@
+name: site-opt-20261226
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: site-opt
+  cancel-in-progress: false
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+      - name: Run optimizer
+        run: |
+          set -euo pipefail
+          python3 _tools/site_opt.py | tee /tmp/report.txt
+      - name: Commit changes
+        run: |
+          set -euo pipefail
+          git config user.name  "site-opt-bot"
+          git config user.email "site-opt-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" || git commit -m "seo/perf: webp variants + srcset, breadcrumb fix, lazy load, custom 404, meta tune"
+          git push
+      - name: Remove one-shot files
+        run: |
+          set -euo pipefail
+          git rm -r --quiet _tools
+          git rm --quiet _404_template.html
+          git rm --quiet .github/workflows/site-opt-20261226.yml
+          git commit -m "chore: remove one-shot site-opt files"
+          git push
+      - name: Report
+        run: cat /tmp/report.txt
