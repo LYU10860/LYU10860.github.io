@@ -69,6 +69,18 @@
 }
 </script>
 <!-- mu-seo-pass -->
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','764268486069467');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=764268486069467&ev=PageView&noscript=1" alt=""/></noscript>
+<!-- End Meta Pixel Code -->
 <!-- mu-analytics-start -->
 <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
 <link rel="preconnect" href="https://www.clarity.ms" crossorigin>
@@ -318,6 +330,7 @@
           btnWa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text(d));
           form.reset();
           setStatus('Thank you — your enquiry has reached our sales team. We reply within one working day (China time) to the WhatsApp number you gave.', 'ok');
+          if(window.fbq){ fbq('track','Lead',{content_name:'Website enquiry form'}); }
         } else {
           fallback(d, 'The form could not be sent just now.');
         }
@@ -325,6 +338,13 @@
       .catch(function(){ fallback(d, 'Network problem on the way to our server.'); })
       .then(function(){ btnSend.disabled = false; btnSend.textContent = 'Send enquiry'; });
   });
+  function waTrack(){
+    [btnWa, document.querySelector('.floatwa')].forEach(function(a){
+      if(!a) return;
+      a.addEventListener('click', function(){ if(window.fbq){ fbq('track','Contact',{content_name:'WhatsApp from inquiry page'}); } });
+    });
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', waTrack); } else { waTrack(); }
   var m = new URLSearchParams(location.search).get('model');
   if(m){ var el = document.getElementById('f-models'); if(el && !el.value) el.value = m; }
 })();
