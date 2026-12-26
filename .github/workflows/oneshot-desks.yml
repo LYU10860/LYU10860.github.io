@@ -1,0 +1,27 @@
+name: oneshot-desks
+on:
+  push:
+    paths:
+      - trigger-desks.txt
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          set -e
+          mkdir -p _tools
+          curl -fsSL "https://aka.doubaocdn.com/s/Bc9Hkazc17" -o _tools/fix_desks.py
+          python3 _tools/fix_desks.py
+          git config user.name "site-ops-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "copy: 书桌分类页补一段说明文案（避免单型号薄页）" || echo "no changes"
+          rm -f .github/workflows/oneshot-desks.yml
+          rm -rf _tools
+          git add -A
+          git commit -m "chore: 清理一次性工作流" || echo "cleanup nothing"
+          git push
