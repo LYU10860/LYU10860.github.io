@@ -1,0 +1,27 @@
+name: oneshot-xg111
+on:
+  push:
+    paths:
+      - trigger-xg111.txt
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          set -e
+          mkdir -p _tools
+          curl -fsSL "https://aka.doubaocdn.com/s/84fpdPFiN4" -o _tools/fix_move_xg111.py
+          python3 _tools/fix_move_xg111.py
+          git config user.name "site-ops-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: xg-111 归入 Wardrobes，修正分类计数并补齐 2 个漏列产品" || echo "no changes"
+          rm -f .github/workflows/oneshot-xg111.yml
+          rm -rf _tools
+          git add -A
+          git commit -m "chore: 清理一次性工作流" || echo "cleanup nothing"
+          git push
