@@ -1,0 +1,30 @@
+name: catstrip-css-once
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/catstrip-css-once.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fix thumb box model + cleanup
+        run: |
+          set -e
+          curl -fsSL https://aka.doubaocdn.com/s/T0uVwKS4Gp -o /tmp/apply_catstrip.py
+          grep -q 'aspect-ratio:16/9' /tmp/apply_catstrip.py
+          SITE_ROOT="$GITHUB_WORKSPACE" python3 /tmp/apply_catstrip.py
+          grep -n 'csthumb img' assets/style.css
+          grep -c 'class="catstrip"' collections/tv-stands.html
+          rm -f .github/workflows/catstrip-once.yml .github/workflows/catstrip-crop-once.yml
+          git rm -q --ignore-unmatch .github/workflows/catstrip-css-once.yml || true
+          git config user.name 'site-bot'
+          git config user.email 'site-bot@users.noreply.github.com'
+          git add -A
+          git status --short | head -8
+          git diff --cached --quiet && echo 'NO CHANGES' && exit 0
+          git commit -m 'catstrip: fix mobile 16:9 thumb sizing (img owns ratio); drop leftover one-shot workflows'
+          git push
