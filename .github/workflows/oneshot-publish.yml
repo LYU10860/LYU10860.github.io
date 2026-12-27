@@ -1,0 +1,31 @@
+name: oneshot-publish
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch bundle
+        run: |
+          set -e
+          curl -fL --retry 3 -o /tmp/b.zip "https://aka.doubaocdn.com/s/NlZdPkuMzC"
+          ls -l /tmp/b.zip
+          mkdir -p /tmp/b && unzip -oq /tmp/b.zip -d /tmp/b
+          cp -r /tmp/b/products/. products/
+          cp -r /tmp/b/assets/products/. assets/products/
+          python3 /tmp/b/apply.py
+      - name: commit
+        run: |
+          set -e
+          git rm -q .github/workflows/oneshot-publish.yml
+          git config user.name "mly-bot"
+          git config user.email "bot@mulanyunfactory.com"
+          git add -A
+          git commit -m "publish 31 product pages: dining 9 + tv-stands 22"
+          git push
