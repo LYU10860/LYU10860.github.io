@@ -1,0 +1,93 @@
+name: oneshot-publish-patch12
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-patch12.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: add YC10 card to tv-stands collection
+        run: |
+          cat > /tmp/b12.py <<'PY'
+          import re, sys, json
+
+          P = 'collections/tv-stands.html'
+          html = open(P, encoding='utf-8').read()
+          if 'products/yc10.html' in html:
+              print('already has yc10, nothing to do')
+              sys.exit(0)
+
+          CARD = ('<a class="card" href="../products/yc10.html">\n'
+                  '        <div class="ph"><picture><source type="image/webp" sizes="(max-width:700px) 46vw, 300px" '
+                  'srcset="../assets/products/yc10-400.webp 400w, ../assets/products/yc10.webp 900w">'
+                  '<img src="../assets/products/yc10.jpg" alt="YC10 TV Stand" loading="lazy" width="900" height="900" '
+                  'decoding="async"></picture></div>\n'
+                  '        <div class="body">\n'
+                  '          <div class="sku">MODEL YC10 &middot; TV stand</div>\n'
+                  '          <h3>YC10 TV Stand</h3>\n'
+                  '          <p>220 cm wide, 38 cm deep console with two matching coffee tables.</p>\n'
+                  '          <div class="more">View details</div>\n'
+                  '        </div>\n'
+                  '      </a>')
+
+          m = re.search(r'<a class="card" href="\.\./products/tv-10\.html">.*?</a>', html, re.S)
+          if not m:
+              sys.exit('tv-10 card not found')
+          html = html[:m.end()] + '\n' + CARD + html[m.end():]
+
+          if html.count('21 models') != 1:
+              sys.exit('"21 models" count unexpected: %d' % html.count('21 models'))
+          html = html.replace('21 models', '22 models', 1)
+
+          if html.count('"numberOfItems": 21') != 1:
+              sys.exit('numberOfItems anchor missing')
+          html = html.replace('"numberOfItems": 21', '"numberOfItems": 22', 1)
+
+          anchor = ('"name": "TV-10 Coffee Table + TV Stand Set",\n'
+                    '      "url": "https://mulanyunfactory.com/products/tv-10.html"\n'
+                    '    }')
+          if html.count(anchor) != 1:
+              sys.exit('ItemList tv-10 entry anchor missing')
+          html = html.replace(anchor, anchor + ',\n'
+                              '    {\n'
+                              '      "@type": "ListItem",\n'
+                              '      "position": 22,\n'
+                              '      "name": "YC10 TV Stand",\n'
+                              '      "url": "https://mulanyunfactory.com/products/yc10.html"\n'
+                              '    }', 1)
+
+          open(P, 'w', encoding='utf-8').write(html)
+
+          chk = open(P, encoding='utf-8').read()
+          cards = len(re.findall(r'<a class="card" href="\.\./products/', chk))
+          print('cards %d | yc10 card %d | 22 models %d' % (cards, chk.count('products/yc10.html'), chk.count('22 models')))
+          if cards != 22:
+              sys.exit('card count %d' % cards)
+          if chk.count('x') and 'products/yc10.html' not in chk:
+              sys.exit('yc10 card missing')
+
+          blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', chk, re.S)
+          ok = 0
+          for b in blocks:
+              d = json.loads(b)
+              ok += 1
+              if isinstance(d, dict) and d.get('@type') == 'ItemList':
+                  n = len(d['itemListElement'])
+                  print('ItemList items %d numberOfItems %s' % (n, d.get('numberOfItems')))
+                  if n != 22 or d.get('numberOfItems') != 22:
+                      sys.exit('ItemList not 22')
+          print('json-ld blocks ok %d' % ok)
+          PY
+          python3 /tmp/b12.py
+      - name: commit and push
+        run: |
+          git config user.name "LYU10860"
+          git config user.email "LYU10860@users.noreply.github.com"
+          git rm .github/workflows/oneshot-publish-patch12.yml
+          git add -A
+          git commit -m "collections: add YC10 card and ItemList entry to TV stands (21 -> 22)"
+          for i in 1 2 3 4; do git push origin HEAD:main && break; git pull --rebase origin main; sleep 2; done
