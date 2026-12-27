@@ -1,0 +1,88 @@
+name: oneshot-publish-patch13
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-patch13.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: revert YC10 from tv-stands and fix coffee count
+        run: |
+          cat > /tmp/b13.py <<'PY'
+          import re, sys, json
+
+          TV = 'collections/tv-stands.html'
+          CO = 'collections/coffee-tables.html'
+          IX = 'collections.html'
+
+          tv = open(TV, encoding='utf-8').read()
+          card = re.search(r'<a class="card" href="\.\./products/yc10\.html">.*?</a>\n?', tv, re.S)
+          if card:
+              tv = tv[:card.start()] + tv[card.end():]
+          else:
+              print('no yc10 card (already clean)')
+
+          n22 = tv.count('22 models')
+          tv = tv.replace('22 models', '21 models')
+
+          if tv.count('"numberOfItems": 22') != 1:
+              sys.exit('numberOfItems 22 anchor missing')
+          tv = tv.replace('"numberOfItems": 22', '"numberOfItems": 21', 1)
+
+          item22 = re.search(r',\s*\n    \{\s*\n      "@type": "ListItem",\s*\n      "position": 22,\s*\n      "name": "YC10 TV Stand",\s*\n      "url": "https://mulanyunfactory\.com/products/yc10\.html"\s*\n    \}', tv)
+          if item22:
+              tv = tv[:item22.start()] + tv[item22.end():]
+          else:
+              print('ListItem 22 not found (already clean)')
+
+          open(TV, 'w', encoding='utf-8').write(tv)
+
+          co = open(CO, encoding='utf-8').read()
+          n64 = co.count('64 models')
+          co = co.replace('64 models', '65 models')
+          open(CO, 'w', encoding='utf-8').write(co)
+
+          ix = open(IX, encoding='utf-8').read()
+          n64ix = ix.count('64 models')
+          ix = ix.replace('64 models', '65 models')
+          open(IX, 'w', encoding='utf-8').write(ix)
+
+          tv = open(TV, encoding='utf-8').read()
+          co = open(CO, encoding='utf-8').read()
+          ix = open(IX, encoding='utf-8').read()
+
+          tv_cards = len(re.findall(r'<a class="card" href="\.\./products/', tv))
+          co_cards = len(re.findall(r'<a class="card" href="\.\./products/', co))
+          print('tv cards %d | yc10 in tv %d | 21 models %d | 22 models %d' % (tv_cards, tv.count('yc10'), tv.count('21 models'), tv.count('22 models')))
+          print('coffee cards %d | 65 models %d | 64 models %d | yc10 %d' % (co_cards, co.count('65 models'), co.count('64 models'), co.count('yc10')))
+          print('index 64->65 replaced %d | index 65 models now %d' % (n64ix, ix.count('65 models')))
+
+          if tv_cards != 21 or tv.count('yc10') != 0 or tv.count('22 models') != 0:
+              sys.exit('tv-stands revert failed')
+          if co_cards != 65 or co.count('64 models') != 0 or co.count('yc10') != 1:
+              sys.exit('coffee count fix failed')
+
+          for path, label in ((TV, 'tv'), (CO, 'coffee'), (IX, 'index')):
+              text = open(path, encoding='utf-8').read()
+              for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+                  d = json.loads(b)
+                  if isinstance(d, dict) and d.get('@type') == 'ItemList':
+                      n = len(d['itemListElement'])
+                      print('%s ItemList items %d numberOfItems %s' % (label, n, d.get('numberOfItems')))
+                      if n != d.get('numberOfItems'):
+                          sys.exit('%s ItemList mismatch' % label)
+          print('verify ok')
+          PY
+          python3 /tmp/b13.py
+      - name: commit and push
+        run: |
+          git config user.name "LYU10860"
+          git config user.email "LYU10860@users.noreply.github.com"
+          git rm .github/workflows/oneshot-publish-patch13.yml
+          git add -A
+          git commit -m "collections: YC10 stays in coffee tables per art dept 059/063; fix coffee count 64 -> 65"
+          for i in 1 2 3 4; do git push origin HEAD:main && break; git pull --rebase origin main; sleep 2; done
