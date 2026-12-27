@@ -1,0 +1,72 @@
+name: oneshot-publish-patch15
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-patch15.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: rename spec assets and update page references
+        run: |
+          set -e
+          curl -sL --retry 3 -o /tmp/spec.zip https://aka.doubaocdn.com/s/sS2n3TlniJ
+          mkdir -p /tmp/spec && unzip -oq /tmp/spec.zip -d /tmp/spec
+          SRC=$(dirname "$(find /tmp/spec -name '623-3.jpg' | head -1)")
+          for c in 623 625 628 629; do
+            cp "$SRC/$c-3.jpg" "assets/products/$c-spec.jpg"
+            cp "$SRC/$c-3.webp" "assets/products/$c-spec.webp"
+            cp "$SRC/$c-3-400.webp" "assets/products/$c-spec-400.webp"
+            rm -f "assets/products/$c-3.jpg" "assets/products/$c-3.webp" "assets/products/$c-3-400.webp"
+          done
+          cat > /tmp/p15.py <<'PY'
+          import re, sys, json, os
+          bad = []
+          for code in ['623', '625', '628', '629']:
+              p = 'products/%s.html' % code
+              h = open(p, encoding='utf-8').read()
+              before = h
+              h = h.replace('%s-3-400.webp' % code, '%s-spec-400.webp' % code)
+              h = h.replace('%s-3.webp' % code, '%s-spec.webp' % code)
+              h = h.replace('%s-3.jpg' % code, '%s-spec.jpg' % code)
+              if h != before:
+                  open(p, 'w', encoding='utf-8').write(h)
+              h = open(p, encoding='utf-8').read()
+              checks = {
+                  'spec jpg': h.count('%s-spec.jpg' % code) == 1,
+                  'webp 900': h.count('%s-spec.webp' % code) == 1,
+                  'webp 400': h.count('%s-spec-400.webp' % code) == 1,
+                  'no -3 ref': ('%s-3.' % code) not in h,
+                  'dim card': h.count('Dimension drawing') == 1,
+                  'fsocial': h.count('class="fsocial"') == 1,
+              }
+              for k, v in checks.items():
+                  print('%s %s %s' % (code, k, v))
+                  if not v:
+                      bad.append('%s %s' % (code, k))
+              for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+                  try:
+                      json.loads(b)
+                  except Exception as e:
+                      bad.append('%s jsonld' % code)
+          for f in sorted(os.listdir('assets/products')):
+              if re.match(r'6(23|25|28|29)-spec', f):
+                  print('asset', f, os.path.getsize('assets/products/' + f))
+          if bad:
+              print('FAIL: ' + ' | '.join(bad))
+              sys.exit(1)
+          print('verify ok')
+          PY
+          python3 /tmp/p15.py
+      - name: commit and push
+        if: success()
+        run: |
+          git config user.name "LYU10860"
+          git config user.email "LYU10860@users.noreply.github.com"
+          git rm .github/workflows/oneshot-publish-patch15.yml
+          git add -A
+          git commit -m "products: rename dining spec assets to -spec for edge cache; update 4 pages"
+          for i in 1 2 3 4; do git push origin HEAD:main && break; git pull --rebase origin main; sleep 2; done
