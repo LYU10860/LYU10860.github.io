@@ -19,21 +19,26 @@ jobs:
           ls -lh /tmp/b.zip
           mkdir -p /tmp/b
           unzip -oq /tmp/b.zip -d /tmp/b
-          ls /tmp/b | head -20
-          ls /tmp/b/products | wc -l
-          ls /tmp/b/assets/products | wc -l
+          echo "pages=$(ls /tmp/b/products | wc -l) assets=$(ls /tmp/b/assets/products | wc -l)"
       - name: apply
         run: |
           set -e
+          git config user.name 'mulanyun-bot'
+          git config user.email 'bot@mulanyunfactory.com'
+          git fetch origin main
+          git reset --hard origin/main
           cp -r /tmp/b/products/. products/
           cp -r /tmp/b/assets/products/. assets/products/
           python3 /tmp/b/apply.py
       - name: commit
         run: |
           set -e
-          git config user.name 'mulanyun-bot'
-          git config user.email 'bot@mulanyunfactory.com'
           git add -A
           git rm -q .github/workflows/oneshot-publish-b2.yml
           git commit -m 'publish: batch2 34 product pages (side-tables 9, accent-chairs 24, coffee-tables 1)'
-          git push
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; echo REBASE_FAIL; exit 1; }
+            if git push origin HEAD:main; then echo PUSHED; break; fi
+            echo "push retry $i"; sleep 6
+          done
