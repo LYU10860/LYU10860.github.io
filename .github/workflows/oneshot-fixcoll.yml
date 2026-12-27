@@ -1,0 +1,28 @@
+name: oneshot-fixcoll
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch collection page
+        run: |
+          set -e
+          curl -fL --retry 3 -o /tmp/fix.py "https://aka.doubaocdn.com/s/A2AJFlBgBY"
+          python3 /tmp/fix.py
+          grep -c 'products/' collections/coffee-tables.html || true
+      - name: commit
+        run: |
+          set -e
+          git rm -q .github/workflows/oneshot-fixcoll.yml
+          git config user.name "mly-bot"
+          git config user.email "bot@mulanyunfactory.com"
+          git add -A
+          git commit -m "coffee-tables: link 51 cards to new detail pages"
+          git push
