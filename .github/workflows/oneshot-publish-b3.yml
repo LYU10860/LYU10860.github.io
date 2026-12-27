@@ -1,0 +1,44 @@
+name: oneshot-publish-b3
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-b3.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch bundle
+        run: |
+          set -e
+          curl -sSL -o /tmp/b3.zip "https://aka.doubaocdn.com/s/WLoo264MEs"
+          ls -lh /tmp/b3.zip
+          mkdir -p /tmp/b3
+          unzip -q /tmp/b3.zip -d /tmp/b3
+          ls /tmp/b3
+      - name: Apply pages
+        run: |
+          set -e
+          cp -r /tmp/b3/products/. products/
+          mkdir -p assets/products
+          cp -r /tmp/b3/assets/products/. assets/products/
+          python3 /tmp/b3/apply.py
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "mulanyun-bot"
+          git config user.email "bot@mulanyunfactory.com"
+          git add -A
+          git commit -m "publish: batch3 54 detail pages, sitemap 158->197" || echo "no page changes"
+          git rm -q .github/workflows/oneshot-publish-b3.yml || true
+          git commit -m "chore: drop oneshot workflow" || true
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then echo PUSHED; break; fi
+            git fetch origin main
+            git rebase origin/main || git rebase --abort
+            sleep 3
+          done
