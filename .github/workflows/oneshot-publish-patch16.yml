@@ -23,19 +23,23 @@ jobs:
           test "$(grep -c 'Dimension drawing' products/tv-10.html)" = "1"
           test "$(grep -c '<th>Size</th>' products/tv-10.html)" = "1"
           test "$(grep -c 'tv-10-spec.jpg' products/tv-10.html)" = "1"
-          test "$(grep -c 'class="fsocial"' products/tv-10.html)" = "1"
+          test "$(grep -c 'W 180 x D 40 x H 35.5 cm' products/tv-10.html)" -ge 3
           for f in products/tv-08.html products/tv-09.html products/tv-10.html; do
             test "$(grep -c 'YC10 TV Stand' $f)" = "0"
-            test "$(grep -c 'class="fsocial"' $f)" = "1"
             test "$(grep -c 'YC10 Coffee Table' $f)" = "2"
+            test "$(grep -c 'class="fsocial"' $f)" = "1"
           done
-          test "$(grep -c 'W 180 x D 40 x H 35.5 cm' products/tv-10.html)" -ge 3
-          python3 -c "import io,json,re;fs=['products/tv-08.html','products/tv-09.html','products/tv-10.html'];n=0
-for f in fs:
-    s=io.open(f,encoding='utf-8').read()
-    for b in re.findall(r'(?s)<script type=application/ld[+]json>(.*?)</script>'.replace('application/ld[+]json','application/ld+json'), s):
-        json.loads(b); n+=1
-print('jsonld blocks ok', n)"
+          python3 - <<'PY'
+          import io, json, re
+          n = 0
+          for f in ['products/tv-08.html','products/tv-09.html','products/tv-10.html']:
+              s = io.open(f, encoding='utf-8').read()
+              for b in re.findall(r'(?s)<script type="application/ld\+json">(.*?)</script>', s):
+                  json.loads(b)
+                  n += 1
+          print('jsonld ok', n)
+          assert n >= 5, n
+          PY
           echo VERIFY_OK
       - name: commit
         run: |
