@@ -16,3 +16,4 @@ jobs:
           git add inquiry.html
           git commit -m "inquiry: 姓名/邮箱/留言设为必填（required + JS 校验）"
           git push
+# run 1
