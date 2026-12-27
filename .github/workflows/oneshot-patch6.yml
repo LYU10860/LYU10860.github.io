@@ -1,0 +1,75 @@
+name: oneshot-patch6
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/oneshot-patch6.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oneshot-patch6
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: git identity
+        run: |
+          git config user.name "mulanyun-bot"
+          git config user.email "bot@mulanyunfactory.com"
+
+      - name: download and verify bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 300 --retry 3 -o /tmp/p6.zip "https://aka.doubaocdn.com/s/df2peBCJkL"
+          SIZE=$(stat -c%s /tmp/p6.zip)
+          echo "bundle bytes: $SIZE"
+          if [ "$SIZE" != "1089840" ]; then echo "SIZE MISMATCH"; exit 1; fi
+          mkdir -p /tmp/p6
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/p6.zip').extractall('/tmp/p6')"
+          ls -1 /tmp/p6
+          cat /tmp/p6/manifest.json
+
+      - name: copy pages and images
+        run: |
+          set -euo pipefail
+          cp -v /tmp/p6/products/*.html products/
+          cp -v /tmp/p6/assets/products/* assets/products/
+
+      - name: apply collection and sitemap patch
+        run: python3 /tmp/p6/apply.py
+
+      - name: commit content
+        run: |
+          set -euo pipefail
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "content: 2327 + ZM01 coffee-table pages (2 new)"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then echo pushed; break; fi
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            sleep 3
+          done
+
+      - name: remove this workflow
+        run: |
+          set -euo pipefail
+          git rm -q .github/workflows/oneshot-patch6.yml
+          git commit -m "ci: remove oneshot-patch6 workflow"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then echo pushed; break; fi
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            sleep 3
+          done
