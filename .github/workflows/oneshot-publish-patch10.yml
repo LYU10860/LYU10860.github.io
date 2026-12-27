@@ -1,0 +1,76 @@
+name: oneshot-publish-patch10
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-patch10.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: upgrade footer facebook to icon link
+        run: |
+          cat > /tmp/fbicon.py <<'PY'
+          import os, sys
+          OLD = ('<div class="fsocial"><a href="https://www.facebook.com/profile.php?id=61559701227463" '
+                 'target="_blank" rel="noopener">Facebook &mdash; Mu Lan Yun Furniture Factory</a></div>')
+          ICON = ('<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+                  '<path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85'
+                  'c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.9'
+                  'h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/></svg>')
+          NEW = ('<div class="fsocial"><a href="https://www.facebook.com/profile.php?id=61559701227463" '
+                 'target="_blank" rel="noopener" aria-label="Facebook &mdash; Mu Lan Yun Furniture Factory" '
+                 'style="display:inline-flex;align-items:center;gap:7px">' + ICON + '<span>Facebook</span></a></div>')
+          changed = skipped = total = 0
+          missing = []
+          for dirpath, dirnames, filenames in os.walk('.', topdown=True):
+              dirnames[:] = [d for d in dirnames if d not in ('.git', 'node_modules', 'admin')]
+              for fn in filenames:
+                  if not fn.endswith('.html'):
+                      continue
+                  p = os.path.join(dirpath, fn)
+                  rel = os.path.relpath(p, '.').replace('\\', '/')
+                  text = open(p, encoding='utf-8').read()
+                  if '<footer' not in text:
+                      continue
+                  total += 1
+                  if 'M22 12.06' in text:
+                      skipped += 1
+                      continue
+                  if text.count(OLD) != 1:
+                      missing.append((rel, text.count(OLD)))
+                      continue
+                  open(p, 'w', encoding='utf-8').write(text.replace(OLD, NEW, 1))
+                  changed += 1
+          print('pages %d | upgraded %d | skip %d | anomaly %d' % (total, changed, skipped, len(missing)))
+          for rel, n in missing[:20]:
+              print('  old=%d: %s' % (n, rel))
+          if missing:
+              sys.exit('stop: anchor mismatch')
+          bad = 0
+          for dirpath, dirnames, filenames in os.walk('.', topdown=True):
+              dirnames[:] = [d for d in dirnames if d not in ('.git', 'node_modules', 'admin')]
+              for fn in filenames:
+                  if not fn.endswith('.html'):
+                      continue
+                  t = open(os.path.join(dirpath, fn), encoding='utf-8').read()
+                  if '<footer' not in t:
+                      continue
+                  if t.count('M22 12.06') != 1 or t.count('class="fsocial"') != 1:
+                      bad += 1
+                      print('  bad: %s icon=%d fsocial=%d' % (fn, t.count('M22 12.06'), t.count('class="fsocial"')))
+          if bad:
+              sys.exit('verify failed %d' % bad)
+          print('verify ok: %d pages, one facebook icon link each' % total)
+          PY
+          python3 /tmp/fbicon.py
+      - name: commit and push
+        run: |
+          git config user.name "LYU10860"
+          git config user.email "LYU10860@users.noreply.github.com"
+          git rm .github/workflows/oneshot-publish-patch10.yml
+          git add -A
+          git commit -m "footer: facebook icon link (Mu Lan Yun only, OW-106 A)"
+          for i in 1 2 3 4; do git push origin HEAD:main && break; git pull --rebase origin main; sleep 2; done
