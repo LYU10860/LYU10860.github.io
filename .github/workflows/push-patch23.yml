@@ -11,22 +11,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download and unpack patch23
+      - name: Fetch payload (multi-source with diagnostics)
         run: |
           set -uo pipefail
-          URL="https://aka.doubaocdn.com/s/29oP9N5ipJ"
+          git config user.name "site-ops"
+          git config user.email "site-ops@users.noreply.github.com"
+          U1='https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/fe4a0d2887304b2090571f427f02db93~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=021798455913933fdbddc0700011a3eff390000000000a6c1cec4&rrcfp=935dee89&x-expires=1799061497&x-signature=TcHR2BO0bTrWybSzdS%2FiQViCSOM%3D'
+          U2='https://aka.doubaocdn.com/s/29oP9N5ipJ'
+          : > /tmp/diag.txt
           ok=0
-          for attempt in 1 2 3; do
-            echo "attempt $attempt"
-            if curl --http1.1 --retry 4 --retry-all-errors --retry-delay 5 \
-                 --connect-timeout 25 --max-time 600 \
-                 -fsSL -o /tmp/p23.zip "$URL"; then ok=1; break; fi
-            echo "curl failed rc=$?, falling back to wget"
-            rm -f /tmp/p23.zip
-            if wget -q --tries=3 --timeout=60 -O /tmp/p23.zip "$URL"; then ok=1; break; fi
-            sleep 10
+          for U in "$U1" "$U2"; do
+            [ "$ok" = "1" ] && break
+            for i in 1 2; do
+              echo "== try host=${U%%\?*} attempt=$i" >> /tmp/diag.txt
+              out=$(curl --http1.1 --connect-timeout 20 --max-time 150 -sSL -w 'code=%{http_code} size=%{size_download}' -o /tmp/p23.zip "$U" 2>&1); rc=$?
+              echo "rc=$rc $out" >> /tmp/diag.txt
+              if [ "$rc" -eq 0 ] && unzip -tq /tmp/p23.zip >/dev/null 2>&1; then ok=1; break; fi
+              rm -f /tmp/p23.zip
+            done
           done
-          test "$ok" = "1"
+          echo "--- diag ---"; cat /tmp/diag.txt
+          if [ "$ok" != "1" ]; then
+            cp /tmp/diag.txt p23-diag.txt
+            git add p23-diag.txt
+            git commit -q -m "diag: patch23 payload download failed" && git push || true
+            exit 1
+          fi
           ls -l /tmp/p23.zip
           rm -rf /tmp/p23 && mkdir -p /tmp/p23
           unzip -q /tmp/p23.zip -d /tmp/p23
@@ -52,8 +62,6 @@ jobs:
       - name: Commit and remove one-time workflow
         run: |
           set -euo pipefail
-          git config user.name "site-ops"
-          git config user.email "site-ops@users.noreply.github.com"
           git rm -q .github/workflows/push-patch23.yml .github/apply23.py
           git add -A
           git commit -m "patch23: 61 款主图换 B 版 + 新增 YC10-TV 详情页（分类卡 ItemList sitemap 款数同步）"
