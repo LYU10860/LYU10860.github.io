@@ -1,0 +1,12 @@
+date Mon Dec 28 07:09:05 UTC 2026
+unzip=/usr/bin/unzip
+python=Python 3.14.4
+http=200 size=13020670 time=2.429789
+-rw-r--r-- 1 runner runner 13020670 Dec 28 07:09 /tmp/p21.zip
+/tmp/p21.zip: Zip archive data, at least v2.0 to extract, compression method=deflate
+Archive:  /tmp/p21.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    13756  2026-12-28 14:55   assets/products/180-400.webp
+   137435  2026-12-28 14:55   assets/products/180.jpg
+    51588  2026-12-28 14:55   assets/products/180.webp
