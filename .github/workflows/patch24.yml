@@ -1,0 +1,83 @@
+name: patch24
+on:
+  push:
+    paths:
+      - '.github/workflows/patch24.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: download zip
+        env:
+          ZIP_URL: "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/ce6bbd2d87b648cfa001aec50c020f95~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20261228232249120AEA0F575B262D8E2E&rrcfp=935dee89&x-expires=1799076272&x-signature=FX8TMidV%2FgOH%2B6OlIrW7nIZ2v0k%3D"
+        run: |
+          set +e
+          mkdir -p /tmp/p24
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            echo "attempt $i"
+            curl --http1.1 -sSL -C - --connect-timeout 15 --max-time 120 -o /tmp/p24/patch24.zip "$ZIP_URL"
+            if unzip -tq /tmp/p24/patch24.zip >/dev/null 2>&1; then
+              echo "zip ok bytes=$(stat -c%s /tmp/p24/patch24.zip)"
+              ok=1
+              break
+            fi
+            sleep 6
+          done
+          if [ "$ok" != "1" ]; then echo "download failed"; exit 1; fi
+          exit 0
+      - name: unpack and count
+        run: |
+          mkdir -p /tmp/p24/x
+          unzip -q /tmp/p24/patch24.zip -d /tmp/p24/x
+          test -f /tmp/p24/x/_manifest.md5
+          na=$(ls /tmp/p24/x/assets/products | wc -l)
+          np=$(ls /tmp/p24/x/products | wc -l)
+          echo "assets=$na pages=$np"
+          test "$na" -eq 39
+          test "$np" -eq 4
+      - name: verify zip contents by md5
+        run: |
+          cd /tmp/p24/x
+          md5sum -c --quiet _manifest.md5
+          echo "zip contents verified"
+      - name: overlay files
+        run: |
+          cp -f /tmp/p24/x/assets/products/* assets/products/
+          cp -f /tmp/p24/x/products/*.html products/
+      - name: verify repo files by md5
+        run: |
+          md5sum -c --quiet /tmp/p24/x/_manifest.md5
+          echo "repo files verified"
+      - name: verify pages
+        run: |
+          grep -q 'Price on request' products/2305.html
+          grep -q 'H39.5' products/2305.html
+          if grep -q '80 x 80 x H 30' products/2305.html; then echo "2305 still has coffee table sizes"; exit 1; fi
+          test "$(grep -c 'class="card"' products/2305.html)" -eq 6
+          test "$(grep -c 'class="card"' products/171.html)" -eq 6
+          test "$(grep -c 'class="card"' products/pt06.html)" -eq 6
+          grep -q '171-4' products/171.html
+          grep -q '171-3' products/171.html
+          grep -q 'pt06-4' products/pt06.html
+          grep -q 'pt06-3' products/pt06.html
+          if grep -q 'zb29-3' products/zb29.html; then echo "zb29 still points to -3"; exit 1; fi
+          grep -q 'Price on request' products/zb29.html
+          grep -q 'Price on request' products/171.html
+          grep -q 'Price on request' products/pt06.html
+          echo "page assertions passed"
+      - name: commit and push
+        run: |
+          git config user.name "mulanyun-patch"
+          git config user.email "noreply@mulanyunfactory.com"
+          git rm -q .github/workflows/patch24.yml
+          git add -A assets products
+          git status --short | head -60
+          git commit -m "patch24: 13 image slots refreshed + 4 pages (2305 cabinet-only, zb29 fake dimension card removed, 171/pt06 gain 4th view)"
+          git push origin HEAD:main
+          git log --oneline -1
