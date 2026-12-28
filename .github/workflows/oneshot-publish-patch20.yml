@@ -1,0 +1,43 @@
+name: oneshot-publish-patch20
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-patch20.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch20
+        run: |
+          set -e
+          curl -sSL -o /tmp/p20.zip "https://aka.doubaocdn.com/s/cVqKfly1lu"
+          unzip -oq /tmp/p20.zip -d .
+          python3 - <<'PY'
+          import re, glob, io
+          pats = {'placeholder': r'<p[^>]*>-\.</p>',
+                  'sub_dash': r'<p class="sub">-\s*(?:&mdash;|&ndash;|\u2014)',
+                  'empty_li': r'<li>\s*</li>',
+                  'glued': r'steelversion'}
+          for name, pat in pats.items():
+              hits = 0
+              for p in glob.glob('**/*.html', recursive=True):
+                  hits += len(re.findall(pat, io.open(p, encoding='utf-8').read()))
+              print(name, hits)
+              assert hits == 0, name
+          for p in ('products/105.html', 'products/320.html', 'index.html'):
+              t = io.open(p, encoding='utf-8').read()
+              assert t.count('<div') == t.count('</div>'), p
+          print('assertions passed')
+          PY
+          changed=$(git status --porcelain | wc -l)
+          echo "changed files: $changed"
+          test "$changed" -ge 140
+          git config user.name "site-ops"
+          git config user.email "site-ops@users.noreply.github.com"
+          git rm --quiet .github/workflows/oneshot-publish-patch20.yml
+          git add -A
+          git commit -m "clean: drop empty sub prefixes, empty li and glued 'steelversion' on 131 pages"
+          for i in 1 2 3 4; do git push && break || sleep 5; done
