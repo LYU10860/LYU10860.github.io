@@ -12,22 +12,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Probe hosts (fast, diagnostics only)
         run: |
-          set -uo pipefail
-          git config user.name "site-ops"
-          git config user.email "site-ops@users.noreply.github.com"
+          set +e
           R=p23-diag.txt
           : > $R
           echo "time $(date -u)" >> $R
           U1='https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/fe4a0d2887304b2090571f427f02db93~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=021798455913933fdbddc0700011a3eff390000000000a6c1cec4&rrcfp=935dee89&x-expires=1799061497&x-signature=TcHR2BO0bTrWybSzdS%2FiQViCSOM%3D'
           U2='https://aka.doubaocdn.com/s/29oP9N5ipJ'
           U3='https://mulanyunfactory.com/sitemap.xml'
-          for U in "$U1" "$U2" "$U3"; do
+          U4='https://github.com'
+          for U in "$U1" "$U2" "$U3" "$U4"; do
             host=$(echo "$U" | sed -E 's#https://([^/]+).*#\1#')
             echo "== $host" >> $R
-            getent hosts "$host" >> $R 2>&1 || echo "dns-fail $host" >> $R
-            out=$(curl --http1.1 --connect-timeout 8 --max-time 15 -sS -o /tmp/p.bin -w 'code=%{http_code} size=%{size_download}' "$U" 2>&1); rc=$?
+            getent hosts "$host" 2>&1 | head -2 >> $R || echo "dns-fail" >> $R
+            out=$(curl --http1.1 --connect-timeout 6 --max-time 12 -sS -o /tmp/p.bin -w 'code=%{http_code} size=%{size_download}' "$U" 2>&1)
+            rc=$?
             echo "rc=$rc $out" >> $R
           done
           cat $R
+          git config user.name "site-ops"
+          git config user.email "site-ops@users.noreply.github.com"
           git add $R
-          git commit -q -m "diag: runner network probe for patch23 payload" && git push || echo "nothing to commit"
+          git commit -q -m "diag: runner network probe v2"
+          git push
+          echo done
