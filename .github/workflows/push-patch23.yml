@@ -13,8 +13,21 @@ jobs:
 
       - name: Download and unpack patch23
         run: |
-          set -euo pipefail
-          curl -fsSL -o /tmp/p23.zip "https://aka.doubaocdn.com/s/29oP9N5ipJ"
+          set -uo pipefail
+          URL="https://aka.doubaocdn.com/s/29oP9N5ipJ"
+          ok=0
+          for attempt in 1 2 3; do
+            echo "attempt $attempt"
+            if curl --http1.1 --retry 4 --retry-all-errors --retry-delay 5 \
+                 --connect-timeout 25 --max-time 600 \
+                 -fsSL -o /tmp/p23.zip "$URL"; then ok=1; break; fi
+            echo "curl failed rc=$?, falling back to wget"
+            rm -f /tmp/p23.zip
+            if wget -q --tries=3 --timeout=60 -O /tmp/p23.zip "$URL"; then ok=1; break; fi
+            sleep 10
+          done
+          test "$ok" = "1"
+          ls -l /tmp/p23.zip
           rm -rf /tmp/p23 && mkdir -p /tmp/p23
           unzip -q /tmp/p23.zip -d /tmp/p23
           test -f /tmp/p23/products/yc10-tv.html
