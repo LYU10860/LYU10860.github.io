@@ -15,7 +15,7 @@ jobs:
       - name: apply patch18
         run: |
           set -e
-          curl -sSL --retry 3 -o /tmp/p18.zip "https://aka.doubaocdn.com/s/Mn8oVrRxlF"
+          curl -sSL --retry 3 -o /tmp/p18.zip "https://aka.doubaocdn.com/s/sFOy3QtVEU"
           unzip -oq /tmp/p18.zip -d .
           python3 - <<'PY'
           import re, sys
@@ -36,10 +36,10 @@ jobs:
               if "China Sky Blue" in h:
                   errs.append("china sky blue present: " + f)
           h = open("products/dc16.html", encoding="utf-8").read()
-          if "white round table" not in h or "whiteroundtable" in h:
+          if "white round table 80 x 80 x H 45 cm" not in h or "whiteroundtable" in h or "greenroundtable" in h:
               errs.append("dc16 size line not fixed")
           h = open("products/zt07a.html", encoding="utf-8").read()
-          if "stone cabinet 60 &times; 70 cm" not in h or "H 0 cm" in h:
+          if "stone cabinet 60 x 70 cm" not in h or "H 0 cm" in h:
               errs.append("zt07a size line not fixed")
           h = open("sitemap.html", encoding="utf-8").read()
           n = len(re.findall(r'href="products/[a-z0-9\-]+\.html"', h))
