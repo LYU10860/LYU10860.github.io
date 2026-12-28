@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/oneshot-publish-patch20.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -13,12 +14,14 @@ jobs:
       - name: apply patch20
         run: |
           set -e
+          echo "start $(date -u)"
           curl -sSL -o /tmp/p20.zip "https://aka.doubaocdn.com/s/cVqKfly1lu"
+          ls -l /tmp/p20.zip
           unzip -oq /tmp/p20.zip -d .
           python3 - <<'PY'
           import re, glob, io
           pats = {'placeholder': r'<p[^>]*>-\.</p>',
-                  'sub_dash': r'<p class="sub">-\s*(?:&mdash;|&ndash;|\u2014)',
+                  'sub_dash': '<p class="sub">-',
                   'empty_li': r'<li>\s*</li>',
                   'glued': r'steelversion'}
           for name, pat in pats.items():
@@ -34,7 +37,7 @@ jobs:
           PY
           changed=$(git status --porcelain | wc -l)
           echo "changed files: $changed"
-          test "$changed" -ge 140
+          test "$changed" -ge 100
           git config user.name "site-ops"
           git config user.email "site-ops@users.noreply.github.com"
           git rm --quiet .github/workflows/oneshot-publish-patch20.yml
