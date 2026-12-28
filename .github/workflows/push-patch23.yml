@@ -6,32 +6,44 @@ on:
 permissions:
   contents: write
 jobs:
-  probe:
+  apply:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Probe hosts (fast, diagnostics only)
+
+      - name: Download payload (signed direct url)
         run: |
-          set +e
-          R=p23-diag.txt
-          : > $R
-          echo "time $(date -u)" >> $R
-          U1='https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/fe4a0d2887304b2090571f427f02db93~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=021798455913933fdbddc0700011a3eff390000000000a6c1cec4&rrcfp=935dee89&x-expires=1799061497&x-signature=TcHR2BO0bTrWybSzdS%2FiQViCSOM%3D'
-          U2='https://aka.doubaocdn.com/s/29oP9N5ipJ'
-          U3='https://mulanyunfactory.com/sitemap.xml'
-          U4='https://github.com'
-          for U in "$U1" "$U2" "$U3" "$U4"; do
-            host=$(echo "$U" | sed -E 's#https://([^/]+).*#\1#')
-            echo "== $host" >> $R
-            getent hosts "$host" 2>&1 | head -2 >> $R || echo "dns-fail" >> $R
-            out=$(curl --http1.1 --connect-timeout 6 --max-time 12 -sS -o /tmp/p.bin -w 'code=%{http_code} size=%{size_download}' "$U" 2>&1)
-            rc=$?
-            echo "rc=$rc $out" >> $R
-          done
-          cat $R
+          set -euo pipefail
+          U='https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/fe4a0d2887304b2090571f427f02db93~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=021798455913933fdbddc0700011a3eff390000000000a6c1cec4&rrcfp=935dee89&x-expires=1799061497&x-signature=TcHR2BO0bTrWybSzdS%2FiQViCSOM%3D'
+          curl --http1.1 --connect-timeout 15 --max-time 240 -fsSL -o /tmp/p23.zip "$U"
+          ls -l /tmp/p23.zip
+          rm -rf /tmp/p23 && mkdir -p /tmp/p23
+          unzip -q /tmp/p23.zip -d /tmp/p23
+          test -f /tmp/p23/products/yc10-tv.html
+          test "$(ls /tmp/p23/assets/products/*.jpg | wc -l)" -eq 61
+          test "$(ls /tmp/p23/assets/products/*.webp | wc -l)" -eq 122
+          cp -f /tmp/p23/assets/products/* assets/products/
+          cp -f /tmp/p23/products/yc10-tv.html products/
+          ls -l assets/products/yc10-tv.jpg assets/products/yc10-tv.webp assets/products/yc10-tv-400.webp products/yc10-tv.html
+
+      - name: Patch collection page and sitemap
+        run: python3 .github/apply23.py .
+
+      - name: Verify
+        run: |
+          set -euo pipefail
+          grep -q 'products/yc10-tv.html' collections/tv-stands.html
+          grep -q 'yc10-tv.html' sitemap.xml
+          python3 -c "import xml.dom.minidom as m; d=m.parse('sitemap.xml'); print('sitemap urls:', len(d.getElementsByTagName('url')))"
+          python3 -c "import glob;n=sum(open(f,encoding='utf-8').read().count('205 models') for f in glob.glob('**/*.html',recursive=True));print('remaining 205 models:',n);assert n==0"
+          echo "product pages: $(ls products/*.html | wc -l)"
+
+      - name: Commit and remove one-time workflow
+        run: |
+          set -euo pipefail
           git config user.name "site-ops"
           git config user.email "site-ops@users.noreply.github.com"
-          git add $R
-          git commit -q -m "diag: runner network probe v2"
+          git rm -q .github/workflows/push-patch23.yml .github/apply23.py p23-diag.txt || true
+          git add -A
+          git commit -m "patch23: 61 款主图换 B 版 + 新增 YC10-TV 详情页（分类卡 ItemList sitemap 款数同步）"
           git push
-          echo done
