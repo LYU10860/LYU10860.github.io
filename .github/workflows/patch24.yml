@@ -56,16 +56,18 @@ jobs:
           echo "repo files verified"
       - name: verify pages
         run: |
-          grep -q 'Price on request' products/2305.html
-          grep -q 'H39.5' products/2305.html
+          echo "cards:"; grep -o 'class="card"' products/2305.html | wc -l; grep -o 'class="card"' products/171.html | wc -l; grep -o 'class="card"' products/pt06.html | wc -l; grep -o 'class="card"' products/zb29.html | wc -l
+          test "$(grep -o 'class="card"' products/2305.html | wc -l)" -eq 6
+          test "$(grep -o 'class="card"' products/171.html | wc -l)" -eq 6
+          test "$(grep -o 'class="card"' products/pt06.html | wc -l)" -eq 6
+          test "$(grep -o 'class="card"' products/zb29.html | wc -l)" -eq 4
+          grep -q 'W 200 &times; D 40 &times; H 39.5 cm' products/2305.html
           if grep -q '80 x 80 x H 30' products/2305.html; then echo "2305 still has coffee table sizes"; exit 1; fi
-          test "$(grep -c 'class="card"' products/2305.html)" -eq 6
-          test "$(grep -c 'class="card"' products/171.html)" -eq 6
-          test "$(grep -c 'class="card"' products/pt06.html)" -eq 6
-          grep -q '171-4' products/171.html
+          test "$(grep -c 'Price on request' products/2305.html)" -ge 5
           grep -q '171-3' products/171.html
-          grep -q 'pt06-4' products/pt06.html
+          grep -q '171-4' products/171.html
           grep -q 'pt06-3' products/pt06.html
+          grep -q 'pt06-4' products/pt06.html
           if grep -q 'zb29-3' products/zb29.html; then echo "zb29 still points to -3"; exit 1; fi
           grep -q 'Price on request' products/zb29.html
           grep -q 'Price on request' products/171.html
