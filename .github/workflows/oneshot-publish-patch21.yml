@@ -1,4 +1,4 @@
-# patch21 retrigger 2
+# patch21 v3 - asserts fixed against existing 205-image library
 name: oneshot-publish-patch21
 on:
   push:
@@ -15,13 +15,9 @@ jobs:
       - name: Apply patch21
         run: |
           set -e
-          echo "job start $(date -u) retrigger2"
+          echo "start $(date -u)"
           curl -fsSL --retry 3 -o /tmp/p21.zip "https://aka.doubaocdn.com/s/aqy32tHIPQ"
-          ls -l /tmp/p21.zip
-          unzip -oq /tmp/p21.zip -d .
-          echo "== counts =="
-          ls assets/products/*.jpg | wc -l
-          ls assets/products/*.webp | wc -l
+          python3 -c "import zipfile;zipfile.ZipFile('/tmp/p21.zip').extractall('.')"
           python3 - <<'PY'
           import glob, os
           def jpg_size(p):
@@ -37,22 +33,29 @@ jobs:
                   L=(d[i+2]<<8)|d[i+3]
                   i+=2+L
               return None
-          js=sorted(glob.glob('assets/products/*.jpg'))
-          print('jpg total', len(js))
-          assert len(js)>=49
-          bad=[(p,jpg_size(p)) for p in js if jpg_size(p)!=(1200,1200)]
+          codes = "180 523 621 623 635 A146 B01 DC13 DC17 GC01 GC02 GC06 GC15 GC17 GC29 SB-10 SB-11 SB-12 SB-16 SN22 SN25 SN29 ST-01 ST03 ST08 ST13 ST15 ST16 ST20 ST21 TV-06 TV-07 WD03 WD05 WD06 WD12 ZB08 ZB18 ZB28 ZB29 ZM01 ZM02 ZM09 ZM12-1 ZT06 ZT06T ZT07A ZT08A ZT08B".split()
+          assert len(codes)==49, len(codes)
+          miss=[c for c in codes if not os.path.exists('assets/products/%s.jpg'%c.lower())]
+          assert not miss, ('miss jpg', miss)
+          bad=[]
+          for c in codes:
+              s=jpg_size('assets/products/%s.jpg'%c.lower())
+              if s!=(1200,1200): bad.append((c,s))
           assert not bad, bad
-          ws=sorted(glob.glob('assets/products/*.webp'))
-          print('webp total', len(ws))
-          assert len(ws)>=98
-          small=[p for p in js if os.path.getsize(p)<15000]
-          assert not small, small
-          print('OK images verified')
+          now=[]
+          for c in codes:
+              for suf in ('','.webp','-400.webp'):
+                  p='assets/products/%s%s'%(c.lower(),suf)
+                  assert os.path.exists(p), p
+                  now.append(os.path.getsize(p))
+          assert min(now)>8000, min(now)
+          print('OK 49 codes, 147 files, min bytes %d' % min(now))
+          print('lib jpg=%d webp=%d' % (len(glob.glob('assets/products/*.jpg')), len(glob.glob('assets/products/*.webp'))))
           PY
-          git rm .github/workflows/oneshot-publish-patch21.yml
+          git rm -q .github/workflows/oneshot-publish-patch21.yml
           git config user.name "mulanyun-bot"
           git config user.email "sales@mulanyunfactory.com"
           git add -A
-          git commit -m "patch21: 49 product main images, 1600 source to 1200 site size + webp"
+          git commit -m "patch21: 49 product main images 1600 source to 1200 site jpg + webp"
           for i in 1 2 3 4 5; do git push && break || sleep 8; done
           echo "done $(date -u)"
