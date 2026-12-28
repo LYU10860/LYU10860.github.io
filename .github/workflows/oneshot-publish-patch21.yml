@@ -1,0 +1,55 @@
+name: oneshot-publish-patch21
+on:
+  push:
+    paths:
+      - '.github/workflows/oneshot-publish-patch21.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch21
+        run: |
+          set -e
+          echo "job start $(date -u)"
+          curl -fsSL -o /tmp/p21.zip "https://aka.doubaocdn.com/s/aqy32tHIPQ"
+          ls -l /tmp/p21.zip
+          unzip -oq /tmp/p21.zip -d .
+          echo "== counts =="
+          ls assets/products/*.jpg | wc -l
+          ls assets/products/*.webp | wc -l
+          python3 - <<'PY'
+          import glob
+          def jpg_size(p):
+              d=open(p,'rb').read()
+              i=2
+              while i<len(d)-9:
+                  if d[i]!=0xFF:
+                      i+=1; continue
+                  m=d[i+1]
+                  if m in (0xC0,0xC1,0xC2,0xC3):
+                      h=(d[i+5]<<8)|d[i+6]; w=(d[i+7]<<8)|d[i+8]
+                      return w,h
+                  L=(d[i+2]<<8)|d[i+3]
+                  i+=2+L
+              return None
+          js=sorted(glob.glob('assets/products/*.jpg'))
+          assert len(js)==49, ('jpg count',len(js))
+          bad=[(p,jpg_size(p)) for p in js if jpg_size(p)!=(1200,1200)]
+          assert not bad, bad
+          ws=sorted(glob.glob('assets/products/*.webp'))
+          assert len(ws)==98, ('webp count',len(ws))
+          small=[p for p in js if __import__('os').path.getsize(p)<15000]
+          assert not small, small
+          print('OK 49 jpg 1200x1200 + 98 webp')
+          PY
+          git rm .github/workflows/oneshot-publish-patch21.yml
+          git config user.name "mulanyun-bot"
+          git config user.email "sales@mulanyunfactory.com"
+          git add -A
+          git commit -m "patch21: 49 product main images upscaled source, 1200px site size + webp"
+          for i in 1 2 3 4; do git push && break || sleep 6; done
+          echo "done $(date -u)"
