@@ -1,0 +1,26 @@
+name: css-ver-20261229
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: add css version query
+        run: |
+          set -e
+          n=0
+          for f in $(grep -rl 'assets/style.css"' --include='*.html' . || true); do
+            sed -i 's|assets/style.css"|assets/style.css?v=20261229"|g' "$f"
+            n=$((n+1))
+          done
+          echo "files touched: $n"
+          git config user.name "mu-bot"
+          git config user.email "bot@mulanyunfactory.com"
+          git add -A
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m "chore: css cache-bust v=20261229 [skip-css]"
+          git push
