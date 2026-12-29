@@ -52,6 +52,8 @@ section{padding:74px 0}
 
 /* product grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:26px}
+/* 首页 Collection：桌面改 2 列大图（2026-12-29 老板定 B 方案）；移动端 2 列已有规则不动 */
+@media(min-width:861px){#collection .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}}
 .card{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff;transition:.2s;display:flex;flex-direction:column}
 .card:hover{box-shadow:0 12px 30px rgba(15,36,64,.10);transform:translateY(-2px)}
 .card .ph{aspect-ratio:4/5;overflow:hidden;background:var(--cream)}
