@@ -1,0 +1,62 @@
+name: _catstrip-alt-once
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply catstrip alt
+        run: |
+          python3 - <<'PY'
+          import re, glob, os, html
+          NAME = {
+            "shoe-cabinets.html": "Shoe Cabinets",
+            "display-sideboards.html": "Display Sideboards",
+            "wardrobes.html": "Wardrobes",
+            "dressing-tables.html": "Dressing Tables",
+            "desks-and-study.html": "Desks & Study",
+            "coffee-tables.html": "Coffee Tables",
+            "dining-tables.html": "Dining Tables",
+            "accent-chairs.html": "Accent Chairs",
+            "tv-stands.html": "TV Stands & Consoles",
+            "side-tables.html": "Side Tables & Carts",
+          }
+          a_re = re.compile(r'<a class="cs[^"]*"[^>]*href="([^"]+)"[^>]*>.*?</a>', re.S)
+          b_re = re.compile(r"<b>(.*?)</b>", re.S)
+          img_re = re.compile(r'(<img[^>]*?)\balt=""([^>]*?>)')
+          def esc(s): return html.escape(html.unescape(s), quote=True)
+          total = 0
+          for f in sorted(glob.glob("collections/*.html")):
+              src = open(f, encoding="utf-8", newline="").read()
+              cnt = {"n": 0}
+              def repl(m):
+                  href, block = m.group(1), m.group(0)
+                  bm = b_re.search(block)
+                  if not bm: return block
+                  alt = esc(bm.group(1))
+                  base = os.path.basename(href)
+                  if base in NAME and esc(NAME[base]) != alt:
+                      alt = esc(NAME[base])
+                  nb, k = img_re.subn(lambda im: im.group(1)+'alt="'+alt+'"'+im.group(2), block)
+                  cnt["n"] += k
+                  return nb
+              new = a_re.sub(repl, src)
+              if cnt["n"]:
+                  open(f, "w", encoding="utf-8", newline="").write(new)
+              total += cnt["n"]
+              print(os.path.basename(f), cnt["n"])
+          print("TOTAL", total)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "LYU10860"
+          git config user.email "lyu10860@gmail.com"
+          git add collections
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Add category-name alt to catstrip nav thumbnails (10 collection pages); links/copy/images/schema unchanged."
+          git push
