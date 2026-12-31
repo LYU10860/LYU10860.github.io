@@ -1,0 +1,50 @@
+name: _availability-orderaddress-once
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set availability to OrderAddress
+        run: |
+          python3 - <<'PY'
+          import re, glob, os, json
+          OLD = '"availability": "https://schema.org/InStock"'
+          NEW = '"availability": "https://schema.org/OrderAddress"'
+          ld = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+          changed = 0; tot = 0; errs = []
+          for f in sorted(glob.glob("products/*.html")):
+              s = open(f, encoding="utf-8", newline="").read()
+              n = s.count(OLD)
+              if n == 0:
+                  continue
+              ns = s.replace(OLD, NEW)
+              for i, m in enumerate(ld.finditer(ns)):
+                  try:
+                      json.loads(m.group(1))
+                  except Exception as e:
+                      errs.append((f, i, str(e)))
+              open(f, "w", encoding="utf-8", newline="").write(ns)
+              changed += 1; tot += n
+          a = open("admin/admin.js", encoding="utf-8", newline="").read()
+          an = a.count("availability: 'https://schema.org/InStock'")
+          a = a.replace("availability: 'https://schema.org/InStock'",
+                        "availability: 'https://schema.org/OrderAddress'")
+          open("admin/admin.js", "w", encoding="utf-8", newline="").write(a)
+          print("products changed:", changed, "subs:", tot, "admin:", an, "errors:", errs)
+          if errs:
+              raise SystemExit(1)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "LYU10860"
+          git config user.email "lyu10860@gmail.com"
+          git add products admin/admin.js
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Set Offer availability to OrderAddress (accept orders, made to order); 198 product pages, price/copy/images/schema other fields unchanged."
+          git push
