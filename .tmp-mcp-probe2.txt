@@ -1,0 +1,1 @@
+<a href="https://a/b"><img src="x.webp" alt="Shoe Cabinets"></a>
