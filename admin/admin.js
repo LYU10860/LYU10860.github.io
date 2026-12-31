@@ -355,7 +355,7 @@ el('createForm').onsubmit = async (ev) => {
     '@context': 'https://schema.org', '@type': 'Product', name, sku: model, image: imgUrl, description: desc,
     brand: { '@type': 'Brand', name: 'Mu Lan Yun Furniture' }, category: meta.label,
     manufacturer: { '@type': 'Organization', name: 'Mu Lan Yun Furniture' },
-    offers: { '@type': 'Offer', priceCurrency: 'USD', price: price.indexOf('.') > -1 ? price : price + '.00', availability: 'https://schema.org/InStock', seller: { '@type': 'Organization', name: 'Mu Lan Yun Furniture' }, url: site },
+    offers: { '@type': 'Offer', priceCurrency: 'USD', price: price.indexOf('.') > -1 ? price : price + '.00', availability: 'https://schema.org/OrderAddress', seller: { '@type': 'Organization', name: 'Mu Lan Yun Furniture' }, url: site },
     url: site, itemCondition: 'https://schema.org/NewCondition',
     additionalProperty: [
       { '@type': 'PropertyValue', name: 'Model', value: model },
